@@ -293,7 +293,7 @@ function countUp(){
 /* greeting words appear one by one */
 { const hi=$('hi'); if(hi && !calm){ hi.innerHTML = hi.textContent.split(' ').map((w,i)=>`<span class="wv" style="--i:${i}">${esc(w)}</span>`).join(' '); } }
 /* survey link: put the Google Form address here. Empty = button hidden. */
-const SURVEY_URL = '';
+const SURVEY_URL = 'https://forms.gle/djAvfzLmx7TfzE149';
 function renderSurvey(){
   const b=$('surv'); if(!SURVEY_URL){ b.innerHTML=''; return; }
   b.innerHTML=`<a class="big" href="${SURVEY_URL}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">قيّم «الحارس» بدقيقة</a><p class="small">نتيجتك قبل: ${S.before??'—'} وبعد: ${S.after??'—'} من ${QS.length}. بيسألك عنها الاستبيان.</p>`;
