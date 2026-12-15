@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>الحارس</title>
-<meta name="claude:search" content="أداة عربية بسيطة لكبار السن تفحص الرسائل المشبوهة وتكشف علامات الاحتيال مثل طلب رمز التحقق والروابط والجوائز الوهمية، وتقرأ النتيجة بالصوت. فيها اختبار قصير قبل وبعد، وشاشة نتائج. تشبه فاحص رسائل الاحتيال أو مدقق الرسائل النصية.">
+<meta name="claude:search" content="أداة عربية بسيطة لمن عمره 40 وفوق تفحص الرسائل المشبوهة وتكشف علامات الاحتيال مثل طلب رمز التحقق والروابط والجوائز الوهمية، وتقرأ النتيجة بالصوت. فيها اختبار قصير قبل وبعد، وشاشة نتائج. تشبه فاحص رسائل الاحتيال أو مدقق الرسائل النصية.">
 <meta name="theme-color" content="#f7f4ec">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -104,7 +104,9 @@ textarea:focus,button:focus-visible{outline:3px solid var(--accent);outline-offs
   </div>
 </header>
 <main class="wrap">
+    <div class="q" id="askname" hidden><label for="nm0">وش اسمك الكريم؟</label><input class="nm" id="nm0" placeholder="اكتب اسمك" autocomplete="given-name"><button class="big" id="nmok" style="margin-top:10px">تفضّل</button><p class="small">اختياري، وينحفظ على جوالك بس.</p></div>
   <section id="check">
+
     <ol class="steps"><li><b>١</b>انسخ الرسالة من الجوال</li><li><b>٢</b>الصقها هنا</li><li><b>٣</b>اضغط «افحص»</li></ol>
     <button class="big ghost paste" id="pst">الصق الرسالة من الجوال</button>
     <label for="m">أو اكتبها هنا</label>
@@ -123,9 +125,10 @@ textarea:focus,button:focus-visible{outline:3px solid var(--accent);outline-offs
   </section>
 
   <section id="res" hidden>
-    <p>صوّر هذي الشاشة وأرسلها للي ركّب لك الأداة.</p>
+    <p>هذي نتيجتك. قيّم «الحارس» بالاستبيان تحت، عشان نعرف كم ساعدتك.</p>
     <div class="stats" id="st"></div>
     <p class="small">رمز الجهاز: <span class="id" id="did"></span></p>
+    <div id="surv"></div>
     <div id="certbox"></div>
     <button class="big ghost" id="reset">بداية جديدة لشخص ثاني</button>
     <div id="rconf"></div>
@@ -219,7 +222,7 @@ $('go').addEventListener('click', () => {
   S.checked++; if(r.level==='high') S.caught++; save(S);
   const [h,p] = TITLES[r.level];
   const reasons = r.hits.filter(x=>x.id!=='imp' || r.level!=='low').map((x,i)=>'<li style="--i:'+i+'">'+esc(x.why)+'</li>').join('');
-  $('out').innerHTML = `<div class="verdict ${r.level==='otp'?'mid':r.level}">${ICON[r.level==="otp"?"mid":r.level]}<span class="stamp">${h}</span><p>${p}</p>${reasons?'<b>ليش؟</b><ul>'+reasons+'</ul>':''}<a class="big ask" id="ask" href="${waLink(r.level, $('m').value)}" target="_blank" rel="noopener">${WA}اسأل حفيدك بالواتساب</a><button class="big ghost" id="again">اسمعها مرة ثانية</button></div>`;
+  $('out').innerHTML = `<div class="verdict ${r.level==='otp'?'mid':r.level}">${ICON[r.level==="otp"?"mid":r.level]}<span class="stamp">${h}</span><p>${p}</p>${reasons?'<b>ليش؟</b><ul>'+reasons+'</ul>':''}<a class="big ask" id="ask" href="${waLink(r.level, $('m').value)}" target="_blank" rel="noopener">${WA}اسأل أحد تثق فيه بالواتساب</a><button class="big ghost" id="again">اسمعها مرة ثانية</button></div>`;
   const pre = {high:'انتبه، هذي احتيال على الأغلب',mid:'انتبه، هذي رسالة مشبوهة',low:'',otp:'هذي رسالة رمز تحقق'}[r.level];
   lastSpoken = pre ? pre + '. ' + p : p;
   speak(lastSpoken);
@@ -258,7 +261,7 @@ $('qdone').addEventListener('click', () => {
   const p = phase(); S[p] = score; save(S);
   $('qdone').hidden = true;
   const msg = `نتيجتك ${score} من ${QS.length}.`;
-  $('qout').innerHTML = `<div class="verdict ${score>=5?'low':score>=3?'mid':'high'}"><h2>${msg}</h2><p>${p==='before'?'الحين استخدم «افحص رسالة»، وبعدها سوّ الاختبار مرة ثانية.':'شوف «نتيجتي» وصوّرها.'}</p></div>`;
+  $('qout').innerHTML = `<div class="verdict ${score>=5?'low':score>=3?'mid':'high'}"><h2>${msg}</h2><p>${p==='before'?'الحين استخدم «افحص رسالة»، وبعدها سوّ الاختبار مرة ثانية.':'شوف «نتيجتي» وقيّم «الحارس».'}</p></div>`;
   speak(msg);
 });
 
@@ -274,6 +277,7 @@ function renderRes(){
   ].map(([l,v,c])=>`<div class="stat ${c}"><b data-v="${v}">${v}</b>${l}</div>`).join('');
   countUp();
   $('did').textContent = S.id;
+  renderSurvey();
   renderCert();
 }
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -288,29 +292,44 @@ function countUp(){
 }
 /* greeting words appear one by one */
 { const hi=$('hi'); if(hi && !calm){ hi.innerHTML = hi.textContent.split(' ').map((w,i)=>`<span class="wv" style="--i:${i}">${esc(w)}</span>`).join(' '); } }
+/* survey link: put the Google Form address here. Empty = button hidden. */
+const SURVEY_URL = '';
+function renderSurvey(){
+  const b=$('surv'); if(!SURVEY_URL){ b.innerHTML=''; return; }
+  b.innerHTML=`<a class="big" href="${SURVEY_URL}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">قيّم «الحارس» بدقيقة</a><p class="small">نتيجتك قبل: ${S.before??'—'} وبعد: ${S.after??'—'} من ${QS.length}. بيسألك عنها الاستبيان.</p>`;
+}
 function todayAr(){ const d=new Date(); return d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{year:'numeric',month:'long',day:'numeric'}); }
 function renderCert(){
   const box=$('certbox');
   if(S.before==null || S.after==null){
-    box.innerHTML='<div class="verdict mid"><p>بعد ما يخلّص الاختبار قبل وبعد، تطلع هنا شهادة «الحفيد الحارس».</p></div>'; return;
+    box.innerHTML='<div class="verdict mid"><p>بعد ما تخلّص الاختبار قبل وبعد، تطلع لك هنا شهادة «حارس متمكّن».</p></div>'; return;
   }
   const gain=S.after-S.before;
   const name=S.gk||'';
-  box.innerHTML=`<label for="gk" style="margin-top:18px">اسم الحفيد أو الحفيدة اللي درّب</label>
+  box.innerHTML=`<label for="gk" style="margin-top:18px">اسمك الكريم على الشهادة</label>
   <input class="nm" id="gk" value="${esc(name)}" placeholder="اكتب الاسم هنا" autocomplete="off">
   <div class="cert" id="cert">
     <img class="lk lk-l" src="assets/logo-light.png" alt="الحارس"><img class="lk lk-d" src="assets/logo-dark.png" alt="">
-    <h2>شهادة الحفيد الحارس</h2>
+    <h2>شهادة حارس متمكّن</h2>
     <div>تشهد أداة «الحارس» أن</div>
     <div class="who" id="cn">${esc(name)||'—'}</div>
-    <div>درّب أحد كبار السن على كشف رسائل الاحتيال</div>
+    <div>تعلّم كشف رسائل الاحتيال وحماية نفسه منها</div>
     <div class="gain">${gain>0?'تحسّن من '+S.before+' إلى '+S.after+' من '+QS.length:'النتيجة '+S.after+' من '+QS.length}</div>
     <div class="small">${todayAr()} · رمز الجهاز <span dir="ltr">${esc(S.id)}</span></div>
     <span class="stamp seal">الحارس</span>
   </div>
-  <p class="small">صوّر الشهادة وأرسلها لصاحبة المبادرة.</p>`;
+  <p class="small">الاسم ينحفظ على جوالك بس. صوّر الشهادة وشاركها مع أهلك.</p>`;
   $('gk').addEventListener('input',e=>{ S.gk=e.target.value.slice(0,40); save(S); $('cn').textContent=S.gk||'—'; });
 }
+/* ask the user's name once */
+function greet(){
+  const hi=$('hi'); if(!hi) return;
+  if(S.gk){ const first = 'هلا والله يا ' + S.gk + '.';
+    hi.innerHTML = esc(first) + ' وصلتك رسالة وشاكّ فيها؟ خلّني أشوفها وأقول لك إذا كانت احتيال.'; }
+}
+if(!S.gk){ $('askname').hidden=false; }
+$('nmok').addEventListener('click',()=>{ const v=$('nm0').value.trim().slice(0,40); if(v){ S.gk=v; save(S); greet(); } $('askname').hidden=true; });
+greet();
 let armed = false;
 $('reset').addEventListener('click', () => {
   if(!armed){ armed=true; $('rconf').innerHTML='<div class="verdict mid"><h2>متأكد؟</h2><p>اضغط الزر مرة ثانية عشان تمسح النتائج وتبدأ من جديد.</p></div>'; return; }
