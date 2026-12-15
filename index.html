@@ -71,6 +71,14 @@ textarea:focus,button:focus-visible{outline:3px solid var(--accent);outline-offs
 .stat.r{border-top-color:var(--scam)}.stat.r b{color:var(--scam)}
 .small{font-size:.8em;color:var(--fg-muted)}
 .id{font-size:24px;font-weight:700;letter-spacing:2px;direction:ltr;display:inline-block;color:var(--accent-ink)}
+@media(prefers-reduced-motion:no-preference){
+.wv{display:inline-block;opacity:0;animation:up .45s ease-out forwards;animation-delay:calc(var(--i) * 70ms)}
+.steps li{opacity:0;animation:up .45s ease-out forwards}
+.steps li:nth-child(1){animation-delay:.55s}.steps li:nth-child(2){animation-delay:.7s}.steps li:nth-child(3){animation-delay:.85s}
+.verdict p,.verdict li{opacity:0;animation:up .4s ease-out forwards}
+.verdict p{animation-delay:.3s}.verdict li{animation-delay:calc(.45s + var(--i,0) * 120ms)}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+}
 @media(prefers-reduced-motion:no-preference){.verdict .stamp{animation:print .35s cubic-bezier(.3,1.6,.5,1)}@keyframes print{from{opacity:0;transform:scale(1.6) rotate(-14deg)}}}
 </style>
 </head>
@@ -78,7 +86,7 @@ textarea:focus,button:focus-visible{outline:3px solid var(--accent);outline-offs
 <header>
   <div class="wrap">
     <div class="top"><h1 class="brand"><img class="lk lk-l" src="assets/logo-light.png" alt="الحارس" width="1113" height="385"><img class="lk lk-d" src="assets/logo-dark.png" alt="" aria-hidden="true" width="1113" height="385"></h1><div class="tools"><button class="theme" id="zz" aria-label="كبّر الخط">أ+</button><button class="theme" id="th">ثيم داكن</button></div></div>
-    <p>هلا والله. وصلتك رسالة وشاكّ فيها؟ خلّني أشوفها وأقول لك إذا كانت احتيال.</p>
+    <p id="hi">هلا والله. وصلتك رسالة وشاكّ فيها؟ خلّني أشوفها وأقول لك إذا كانت احتيال.</p>
     <nav role="tablist">
       <button role="tab" data-t="check" aria-selected="true">افحص رسالة</button>
       <button role="tab" data-t="quiz" aria-selected="false">اختبر نفسك</button>
@@ -194,7 +202,7 @@ $('go').addEventListener('click', () => {
   if(r.level==='empty'){ $('out').innerHTML = '<div class="verdict"><h2>الصق الرسالة أول</h2></div>'; return; }
   S.checked++; if(r.level==='high') S.caught++; save(S);
   const [h,p] = TITLES[r.level];
-  const reasons = r.hits.filter(x=>x.id!=='imp' || r.level!=='low').map(x=>'<li>'+esc(x.why)+'</li>').join('');
+  const reasons = r.hits.filter(x=>x.id!=='imp' || r.level!=='low').map((x,i)=>'<li style="--i:'+i+'">'+esc(x.why)+'</li>').join('');
   $('out').innerHTML = `<div class="verdict ${r.level==='otp'?'mid':r.level}">${ICON[r.level==="otp"?"mid":r.level]}<span class="stamp">${h}</span><p>${p}</p>${reasons?'<b>ليش؟</b><ul>'+reasons+'</ul>':''}<button class="big ghost" id="again">اسمعها مرة ثانية</button></div>`;
   const pre = {high:'انتبه، هذي احتيال على الأغلب',mid:'انتبه، هذي رسالة مشبوهة',low:'',otp:'هذي رسالة رمز تحقق'}[r.level];
   lastSpoken = pre ? pre + '. ' + p : p;
@@ -245,9 +253,22 @@ function renderRes(){
     ['الاختبار بعد', f(S.after), ''],
     ['رسائل انفحصت', S.checked, ''],
     ['احتيال انكشف', S.caught, 'r']
-  ].map(([l,v,c])=>`<div class="stat ${c}"><b>${v}</b>${l}</div>`).join('');
+  ].map(([l,v,c])=>`<div class="stat ${c}"><b data-v="${v}">${v}</b>${l}</div>`).join('');
+  countUp();
   $('did').textContent = S.id;
 }
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countUp(){
+  if(calm) return;
+  document.querySelectorAll('#st b').forEach(b=>{
+    const m=String(b.dataset.v).match(/^(\d+)(.*)$/); if(!m) return;
+    const end=+m[1], tail=m[2]; let t0=null;
+    const step=ts=>{ t0??=ts; const k=Math.min(1,(ts-t0)/700); b.textContent=Math.round(end*k*(2-k))+tail; if(k<1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+/* greeting words appear one by one */
+{ const hi=$('hi'); if(hi && !calm){ hi.innerHTML = hi.textContent.split(' ').map((w,i)=>`<span class="wv" style="--i:${i}">${esc(w)}</span>`).join(' '); } }
 let armed = false;
 $('reset').addEventListener('click', () => {
   if(!armed){ armed=true; $('rconf').innerHTML='<div class="verdict mid"><h2>متأكد؟</h2><p>اضغط الزر مرة ثانية عشان تمسح النتائج وتبدأ من جديد.</p></div>'; return; }
