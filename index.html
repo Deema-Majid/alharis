@@ -64,7 +64,7 @@ textarea:focus,button:focus-visible{outline:3px solid var(--accent);outline-offs
 .msg{background:var(--surface-2);border-radius:18px 18px 18px 6px;padding:14px;font-size:1em;margin:8px 0 12px}
 .q .row button{font:700 calc(23px * var(--z,1)) sans-serif;font-family:inherit;min-height:60px;border-radius:12px;border:2px solid var(--border);background:var(--bg-elev);color:var(--fg);cursor:pointer}
 .q .row button.pick{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
-.why{margin-top:10px;font-size:.9em;color:var(--fg-muted)}
+.why{margin-top:12px;font-size:1em;font-weight:500;color:var(--fg);line-height:1.6}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
 .stat{background:var(--surface);border:1px solid var(--border);border-top:5px solid var(--accent);border-radius:12px;padding:12px}
 .stat b{display:block;font-size:50px;line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums}
@@ -94,7 +94,7 @@ textarea:focus,button:focus-visible{outline:3px solid var(--accent);outline-offs
 <body>
 <header>
   <div class="wrap">
-    <div class="top"><h1 class="brand"><img class="lk lk-l" src="assets/logo-light.png" alt="الحارس" width="1113" height="385"><img class="lk lk-d" src="assets/logo-dark.png" alt="" aria-hidden="true" width="1113" height="385"></h1><div class="tools"><button class="theme" id="zz" aria-label="كبّر الخط">أ+</button><button class="theme" id="th">ثيم داكن</button></div></div>
+    <div class="top"><h1 class="brand"><img class="lk lk-l" src="assets/logo-light.png" alt="الحارس" width="1113" height="385"><img class="lk lk-d" src="assets/logo-dark.png" alt="" aria-hidden="true" width="1113" height="385"></h1><div class="tools"><button class="theme" id="zz" aria-label="كبّر الخط">أ+</button><button class="theme" id="th">الوضع الليلي</button></div></div>
     <p id="hi">هلا والله. وصلتك رسالة وشاكّ فيها؟ خلّني أشوفها وأقول لك إذا كانت احتيال.</p>
     <nav role="tablist">
       <button role="tab" data-t="check" aria-selected="true">افحص رسالة</button>
@@ -107,7 +107,7 @@ textarea:focus,button:focus-visible{outline:3px solid var(--accent);outline-offs
     <div class="q" id="askname" hidden><label for="nm0">وش اسمك الكريم؟</label><input class="nm" id="nm0" placeholder="اكتب اسمك" autocomplete="given-name"><button class="big" id="nmok" style="margin-top:10px">تفضّل</button><p class="small">اختياري، وينحفظ على جوالك بس.</p></div>
   <section id="check">
 
-    <ol class="steps"><li><b>١</b>انسخ الرسالة من الجوال</li><li><b>٢</b>الصقها هنا</li><li><b>٣</b>اضغط «افحص»</li></ol>
+    <ol class="steps"><li><b>١</b>انسخ الرسالة من الجوال</li><li><b>٢</b>الصقها هنا</li><li><b>٣</b>اضغط «افحص الرسالة»</li></ol>
     <button class="big ghost paste" id="pst">الصق الرسالة من الجوال</button>
     <label for="m">أو اكتبها هنا</label>
     <textarea id="m" placeholder="انسخ الرسالة من الجوال والصقها هنا"></textarea>
@@ -235,6 +235,7 @@ $('go').addEventListener('click', () => {
   const [h,p] = TITLES[r.level];
   const reasons = r.hits.filter(x=>x.id!=='imp' || r.level!=='low').map((x,i)=>'<li style="--i:'+i+'">'+esc(x.why)+'</li>').join('');
   $('out').innerHTML = `<div class="verdict ${r.level==='otp'?'mid':r.level}">${ICON[r.level==="otp"?"mid":r.level]}<span class="stamp">${h}</span><p>${p}</p>${reasons?'<b>ليش؟</b><ul>'+reasons+'</ul>':''}<a class="big ask" id="ask" href="${waLink(r.level, $('m').value)}" target="_blank" rel="noopener">${WA}اسأل أحد تثق فيه بالواتساب</a><button class="big ghost" id="again">اسمعها مرة ثانية</button></div>`;
+  $('out').scrollIntoView({behavior: calm?'auto':'smooth', block:'start'});
   const pre = {high:'انتبه، هذي احتيال على الأغلب',mid:'انتبه، هذي رسالة مشبوهة',low:'',otp:'هذي رسالة رمز تحقق'}[r.level];
   lastSpoken = pre ? pre + '. ' + p : p;
   speak(lastSpoken);
@@ -243,7 +244,7 @@ $('go').addEventListener('click', () => {
 });
 
 /* ---------- quiz ---------- */
-const QS = [
+const QA = [
   {m:'عميلنا العزيز، تم إيقاف بطاقتك مؤقتًا. لإعادة تفعيلها أرسل لنا الرمز الذي وصلك الآن.', s:true, w:'تطلب الرمز. البنك ما يطلبه أبدًا.'},
   {m:'رمز التحقق الخاص بك هو 4821. لا تشارك هذا الرمز مع أي شخص.', s:false, w:'رسالة رمز عادية وصلتك لأنك طلبته. المهم لا تعطيه لأحد.'},
   {m:'مبروك! فزت بجائزة 50,000 ريال في سحب الاتصالات. اضغط الرابط لاستلامها: bit.ly/xxxx', s:true, w:'جائزة ما شاركت فيها ورابط مختصر.'},
@@ -251,10 +252,21 @@ const QS = [
   {m:'شحنتك متوقفة بسبب نقص العنوان. ادفع 12 ريال رسوم توصيل عبر الرابط خلال 24 ساعة.', s:true, w:'رسوم صغيرة ورابط واستعجال. الهدف بيانات بطاقتك.'},
   {m:'تذكير: موعدك في العيادة يوم الأحد الساعة 9 صباحًا. للإلغاء تواصل مع العيادة.', s:false, w:'تذكير عادي ما يطلب منك رمز ولا فلوس ولا رابط.'}
 ];
+/* اختبار «بعد» رسائل مختلفة بنفس الصعوبة، عشان التحسّن يكون تعلّم مو حفظ */
+const QB = [
+  {m:'تم خصم 230 ريال من بطاقتك المنتهية بـ 7710 لدى صيدلية النهدي.', s:false, w:'إشعار عادي بعملية شراء. ما يطلب منك شي ولا فيه رابط.'},
+  {m:'أبشر: سيتم تعليق خدماتك خلال ساعة لعدم تحديث بياناتك. حدثها الآن من هنا: absher-update.info', s:true, w:'يخوّفك بالإيقاف ويرسلك لرابط مو gov.sa. أبشر الحقيقي رابطه ينتهي بـ gov.sa.'},
+  {m:'يبه هذا رقم صاحبي، جوالي طاح وانكسر. حول لي 900 ريال الحين ضروري وأردها بكرة.', s:true, w:'رقم غريب يطلب فلوس بسرعة. اتصل على رقم ولدك الأصلي أول.'},
+  {m:'معك موظف خدمة العملاء في البنك. وصلك كود على جوالك، عطني إياه عشان نوقف العملية المشبوهة.', s:true, w:'يطلب الكود. موظف البنك الحقيقي ما يطلبه أبدًا.'},
+  {m:'المدرسة: نذكّركم بأن الاختبارات تبدأ يوم الأحد. نتمنى لأبنائنا التوفيق.', s:false, w:'تذكير عادي ما فيه رابط ولا طلب فلوس ولا رمز.'},
+  {m:'استثمر 1000 ريال وخذ 8000 خلال أسبوع. أرباح مضمونة 100% بدون أي خسارة. راسلنا الحين.', s:true, w:'أرباح مضمونة وكبيرة بسرعة. ما فيه استثمار حقيقي مضمون الربح.'}
+];
+const quizSet = () => S.before==null ? QA : QB;
+let QS = QA;
 let ans = {};
 const phase = () => S.before==null ? 'before' : 'after';
 function renderQuiz(){
-  ans = {};
+  ans = {}; QS = quizSet();
   $('qintro').textContent = phase()==='before'
     ? 'قبل ما تستخدم الأداة: اقرأ كل رسالة وقل إذا كانت احتيال أو سليمة.'
     : 'بعد ما تعلّمت: جرّب الاختبار مرة ثانية وشوف الفرق.';
@@ -273,7 +285,8 @@ $('qdone').addEventListener('click', () => {
   const p = phase(); S[p] = score; save(S);
   $('qdone').hidden = true;
   const msg = `نتيجتك ${score} من ${QS.length}.`;
-  $('qout').innerHTML = `<div class="verdict ${score>=5?'low':score>=3?'mid':'high'}"><h2>${msg}</h2><p>${p==='before'?'الحين استخدم «افحص رسالة»، وبعدها سوّ الاختبار مرة ثانية.':'شوف «نتيجتي» وقيّم «الحارس».'}</p></div>`;
+  $('qout').innerHTML = `<div class="verdict ${score>=5?'low':score>=3?'mid':'high'}"><h2>${msg}</h2><p>${p==='before'?'اقرأ الشرح تحت كل رسالة. بعدها استخدم «افحص رسالة»، وارجع هنا لاختبار ثاني فيه رسائل جديدة.':'شوف «نتيجتي» وقيّم «الحارس».'}</p></div>`;
+  $('qout').scrollIntoView({behavior: calm?'auto':'smooth', block:'center'});
   speak(msg);
 });
 
@@ -308,6 +321,7 @@ function countUp(){
 const SURVEY_URL = 'https://forms.gle/djAvfzLmx7TfzE149';
 function renderSurvey(){
   const b=$('surv'); if(!SURVEY_URL){ b.innerHTML=''; return; }
+  if(S.before==null || S.after==null){ b.innerHTML='<div class="verdict mid"><p>خلّص اختبار «قبل» واختبار «بعد» من «اختبر نفسك»، وبعدها يطلع لك هنا زر التقييم.</p></div>'; return; }
   b.innerHTML=`<a class="big" href="${SURVEY_URL}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">قيّم «الحارس» بدقيقة</a><p class="small">نتيجتك قبل: ${S.before??'—'} وبعد: ${S.after??'—'} من ${QS.length}. بيسألك عنها الاستبيان.</p>`;
 }
 function todayAr(){ const d=new Date(); return d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{year:'numeric',month:'long',day:'numeric'}); }
@@ -350,7 +364,7 @@ $('reset').addEventListener('click', () => {
 
 /* ---------- theme ---------- */
 const TK='alharis.theme';
-function applyTheme(t){ if(t==='dark') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme='light'; $('th').textContent = t==='dark'?'ثيم ورقي':'ثيم داكن'; }
+function applyTheme(t){ if(t==='dark') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme='light'; $('th').textContent = t==='dark'?'الوضع النهاري':'الوضع الليلي'; }
 let theme='light'; try{ theme=localStorage.getItem(TK)||'light' }catch(e){}
 applyTheme(theme);
 $('th').addEventListener('click',()=>{ theme = theme==='light'?'dark':'light'; try{localStorage.setItem(TK,theme)}catch(e){} applyTheme(theme); });
