@@ -98,7 +98,7 @@ textarea:focus,button:focus-visible{outline:3px solid var(--accent);outline-offs
     <p id="hi">هلا والله. وصلتك رسالة وشاكّ فيها؟ خلّني أشوفها وأقول لك إذا كانت احتيال.</p>
     <nav role="tablist">
       <button role="tab" data-t="check" aria-selected="true">افحص رسالة</button>
-      <button role="tab" data-t="quiz" aria-selected="false">احتيال ولا سليمة؟</button>
+      <button role="tab" data-t="quiz" aria-selected="false">اللعبة</button>
       <button role="tab" data-t="res" aria-selected="false">نتيجتي</button>
     </nav>
   </div>
@@ -119,6 +119,7 @@ textarea:focus,button:focus-visible{outline:3px solid var(--accent);outline-offs
   </section>
 
   <section id="quiz" hidden>
+    <h2 style="margin:6px 0 4px">احتيال ولا سليمة؟</h2>
     <p id="qintro"></p>
     <div id="qs"></div>
     <button class="big" id="qdone" hidden>خلّصت</button>
@@ -389,6 +390,7 @@ function show(t){
   if(t==='quiz') renderQuiz();
   if(t==='res') renderRes();
   if(t==='check') renderInvite();
+  window.scrollTo(0,0);
   armed=false; $('rconf').innerHTML='';
 }
 document.querySelector('nav').addEventListener('click', e => { const b=e.target.closest('button'); if(b) show(b.dataset.t); });
