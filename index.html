@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>الحارس</title>
-<meta name="claude:search" content="أداة عربية بسيطة لمن عمره 40 وفوق تفحص الرسائل المشبوهة وتكشف علامات الاحتيال مثل طلب رمز التحقق والروابط والجوائز الوهمية، وتقرأ النتيجة بالصوت. فيها اختبار قصير قبل وبعد، وشاشة نتائج. تشبه فاحص رسائل الاحتيال أو مدقق الرسائل النصية.">
+<meta name="claude:search" content="أداة عربية بسيطة لمن عمره 40 وفوق تفحص الرسائل المشبوهة وتكشف علامات الاحتيال مثل طلب رمز التحقق والروابط والجوائز الوهمية، وتقرأ النتيجة بالصوت. فيها لعبة قصيرة «احتيال ولا سليمة؟» بجولتين، وشاشة نتائج. تشبه فاحص رسائل الاحتيال أو مدقق الرسائل النصية.">
 <meta name="theme-color" content="#f7f4ec">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -98,7 +98,7 @@ textarea:focus,button:focus-visible{outline:3px solid var(--accent);outline-offs
     <p id="hi">هلا والله. وصلتك رسالة وشاكّ فيها؟ خلّني أشوفها وأقول لك إذا كانت احتيال.</p>
     <nav role="tablist">
       <button role="tab" data-t="check" aria-selected="true">افحص رسالة</button>
-      <button role="tab" data-t="quiz" aria-selected="false">اختبر نفسك</button>
+      <button role="tab" data-t="quiz" aria-selected="false">احتيال ولا سليمة؟</button>
       <button role="tab" data-t="res" aria-selected="false">نتيجتي</button>
     </nav>
   </div>
@@ -113,6 +113,7 @@ textarea:focus,button:focus-visible{outline:3px solid var(--accent);outline-offs
     <textarea id="m" placeholder="انسخ الرسالة من الجوال والصقها هنا"></textarea>
     <button class="big" id="go">افحص الرسالة</button>
     <div id="out"></div>
+    <div id="invite"></div>
     <div class="rule"><b>القاعدة الذهبية:</b> البنك والجهات الرسمية ما يطلبون منك رمز التحقق أبدًا. لا تعطيه لأحد، ولا تحوّل فلوس لرقم جديد قبل ما تتصل بصاحبه على رقمه القديم.</div>
     <p class="small">الفحص يتم على جوالك فقط، والأداة ما تحفظ نص أي رسالة. النتيجة نصيحة وقد تخطئ، فإذا شكّيت اسأل أحد تثق فيه.</p>
   </section>
@@ -125,7 +126,7 @@ textarea:focus,button:focus-visible{outline:3px solid var(--accent);outline-offs
   </section>
 
   <section id="res" hidden>
-    <p>هذي نتيجتك. قيّم «الحارس» بالاستبيان تحت، عشان نعرف كم ساعدتك.</p>
+    <p>هذي نتيجتك.</p>
     <div class="stats" id="st"></div>
     <p class="small">رمز الجهاز: <span class="id" id="did"></span></p>
     <div id="surv"></div>
@@ -268,8 +269,8 @@ const phase = () => S.before==null ? 'before' : 'after';
 function renderQuiz(){
   ans = {}; QS = quizSet();
   $('qintro').textContent = phase()==='before'
-    ? 'قبل ما تستخدم الأداة: اقرأ كل رسالة وقل إذا كانت احتيال أو سليمة.'
-    : 'بعد ما تعلّمت: جرّب الاختبار مرة ثانية وشوف الفرق.';
+    ? 'لعبة قصيرة: اقرأ كل رسالة وقل احتيال ولا سليمة. ما أحد يشوف إجاباتك غيرك.'
+    : 'الجولة الثانية: رسائل جديدة. شوف كم تحسّنت.';
   $('qs').innerHTML = QS.map((q,i)=>`<div class="q"><b>رسالة ${i+1}</b><div class="msg">${esc(q.m)}</div><div class="row"><button data-i="${i}" data-v="1">احتيال</button><button data-i="${i}" data-v="0">سليمة</button></div><div class="why" id="w${i}" hidden></div></div>`).join('');
   $('qdone').hidden = false; $('qout').innerHTML = '';
 }
@@ -284,8 +285,8 @@ $('qdone').addEventListener('click', () => {
   QS.forEach((q,i)=>{ const w=$('w'+i); w.hidden=false; w.textContent=(ans[i]===q.s?'صح. ':'خطأ. ')+q.w; });
   const p = phase(); S[p] = score; save(S);
   $('qdone').hidden = true;
-  const msg = `نتيجتك ${score} من ${QS.length}.`;
-  $('qout').innerHTML = `<div class="verdict ${score>=5?'low':score>=3?'mid':'high'}"><h2>${msg}</h2><p>${p==='before'?'اقرأ الشرح تحت كل رسالة. بعدها استخدم «افحص رسالة»، وارجع هنا لاختبار ثاني فيه رسائل جديدة.':'شوف «نتيجتي» وقيّم «الحارس».'}</p></div>`;
+  const msg = `جاوبت صح على ${score} من ${QS.length}.`;
+  $('qout').innerHTML = `<div class="verdict ${score>=5?'low':score>=3?'mid':'high'}"><h2>${msg}</h2><p>${p==='before'?'اقرأ الشرح تحت كل رسالة. بعدها جرّب «افحص رسالة»، وارجع هنا للجولة الثانية فيها رسائل جديدة.':'شوف «نتيجتي»، فيها شهادتك وزر تقييم «الحارس».'}</p></div>`;
   $('qout').scrollIntoView({behavior: calm?'auto':'smooth', block:'center'});
   speak(msg);
 });
@@ -294,8 +295,8 @@ $('qdone').addEventListener('click', () => {
 function renderRes(){
   const f = v => v==null ? '—' : v+'/'+QS.length;
   $('st').innerHTML = [
-    ['الاختبار قبل', f(S.before), ''],
-    ['الاختبار بعد', f(S.after), ''],
+    ['الجولة الأولى', f(S.before), ''],
+    ['الجولة الثانية', f(S.after), ''],
     ['رسائل انفحصت', S.checked, ''],
     ['احتيال انكشف', S.caught, 'r'],
     ['سألوا أحد يثقون فيه', S.asked||0, '']
@@ -321,14 +322,14 @@ function countUp(){
 const SURVEY_URL = 'https://forms.gle/djAvfzLmx7TfzE149';
 function renderSurvey(){
   const b=$('surv'); if(!SURVEY_URL){ b.innerHTML=''; return; }
-  if(S.before==null || S.after==null){ b.innerHTML='<div class="verdict mid"><p>خلّص اختبار «قبل» واختبار «بعد» من «اختبر نفسك»، وبعدها يطلع لك هنا زر التقييم.</p></div>'; return; }
-  b.innerHTML=`<a class="big" href="${SURVEY_URL}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">قيّم «الحارس» بدقيقة</a><p class="small">نتيجتك قبل: ${S.before??'—'} وبعد: ${S.after??'—'} من ${QS.length}. بيسألك عنها الاستبيان.</p>`;
+  if(S.before==null || S.after==null){ b.innerHTML='<div class="verdict mid"><p>العب جولتين في «احتيال ولا سليمة؟»، وبعدها تطلع لك هنا شهادة «حارس متمكّن» وزر تقييم «الحارس».</p><button class="big" id="goq" style="margin-top:6px">العب الحين</button></div>'; $('goq').onclick=()=>show('quiz'); return; }
+  b.innerHTML=`<a class="big" href="${SURVEY_URL}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">قيّم «الحارس» بدقيقة</a><p class="small">جاوبت صح في الجولة الأولى على ${S.before??'—'} وفي الثانية على ${S.after??'—'} من ${QS.length}. بيسألك عنها الاستبيان.</p>`;
 }
 function todayAr(){ const d=new Date(); return d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{year:'numeric',month:'long',day:'numeric'}); }
 function renderCert(){
   const box=$('certbox');
   if(S.before==null || S.after==null){
-    box.innerHTML='<div class="verdict mid"><p>بعد ما تخلّص الاختبار قبل وبعد، تطلع لك هنا شهادة «حارس متمكّن».</p></div>'; return;
+    box.innerHTML=''; return;
   }
   const gain=S.after-S.before;
   const name=S.gk||'';
@@ -387,10 +388,18 @@ function show(t){
   ['check','quiz','res'].forEach(s=>$(s).hidden = s!==t);
   if(t==='quiz') renderQuiz();
   if(t==='res') renderRes();
+  if(t==='check') renderInvite();
   armed=false; $('rconf').innerHTML='';
 }
 document.querySelector('nav').addEventListener('click', e => { const b=e.target.closest('button'); if(b) show(b.dataset.t); });
-if(S.before==null) show('quiz');
+function renderInvite(){
+  const box=$('invite'); if(!box) return;
+  if(S.before!=null && S.after!=null){ box.innerHTML=''; return; }
+  const first = S.before==null;
+  box.innerHTML=`<div class="rule" style="margin-top:20px"><b>${first?'تبي تتدرّب دقيقتين؟':'جاهز للجولة الثانية؟'}</b> ${first?'العب «احتيال ولا سليمة؟»: 6 رسائل، وقل عن كل وحدة احتيال ولا سليمة.':'6 رسائل جديدة، وشوف كم تحسّنت.'}<button class="big ghost" id="goq2" style="margin-top:12px">${first?'ابدأ اللعبة':'ابدأ الجولة الثانية'}</button></div>`;
+  $('goq2').onclick=()=>show('quiz');
+}
+renderInvite();
 
 window.__alharis = {analyze, norm};
 }
