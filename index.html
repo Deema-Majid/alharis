@@ -288,9 +288,15 @@ $('qdone').addEventListener('click', () => {
   const p = phase(); S[p] = score; save(S);
   $('qdone').hidden = true;
   const msg = `جاوبت صح على ${score} من ${QS.length}.`;
-  $('qout').innerHTML = `<div class="verdict ${score>=5?'low':score>=3?'mid':'high'}"><h2>${msg}</h2><p>${p==='before'?'اقرأ الشرح تحت كل رسالة. بعدها جرّب «افحص رسالة»، وارجع هنا للجولة الثانية فيها رسائل جديدة.':'شوف «نتيجتي»، فيها شهادتك وزر تقييم «الحارس».'}</p></div>`;
+  $('qout').innerHTML = `<div class="verdict ${score>=5?'low':score>=3?'mid':'high'}"><h2>${msg}</h2><p>${p==='before'?'اقرأ الشرح تحت كل رسالة، وبعدها ابدأ الجولة الثانية برسائل جديدة.':'شهادتك «حارس متمكّن» في «نتيجتي».'}</p></div>`;
   const ch = 'جبت '+score+' من '+QS.length+' في لعبة «احتيال ولا سليمة؟». تقدر تغلبني؟ جرّب هنا:\nhttps://deema-majid.github.io/alharis/#game';
   $('qout').insertAdjacentHTML('beforeend', `<a class="big ask" href="https://wa.me/?text=${encodeURIComponent(ch)}" target="_blank" rel="noopener" style="margin-top:12px">${WA}تحدّى أهلك بالواتساب</a>`);
+  if(p==='before'){
+    $('qout').insertAdjacentHTML('beforeend', '<button class="big" id="next2" style="margin-top:12px">ابدأ الجولة الثانية</button>');
+    $('next2').onclick=()=>{ renderQuiz(); window.scrollTo(0,0); };
+  } else if(SURVEY_URL){
+    $('qout').firstElementChild.insertAdjacentHTML('afterend', `<a class="big" href="${SURVEY_URL}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin:12px 0">قيّم «الحارس» بدقيقة</a><p class="small" style="margin:0 0 12px">جاوبت صح في الجولة الأولى على ${S.before} وفي الثانية على ${S.after} من ${QS.length}. بيسألك عنها الاستبيان.</p>`);
+  }
   $('qout').scrollIntoView({behavior: calm?'auto':'smooth', block:'center'});
   speak(msg);
 });
