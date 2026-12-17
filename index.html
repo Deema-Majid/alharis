@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>الحارس</title>
 <meta name="claude:search" content="أداة عربية بسيطة لمن عمره 40 وفوق تفحص الرسائل المشبوهة وتكشف علامات الاحتيال مثل طلب رمز التحقق والروابط والجوائز الوهمية، وتقرأ النتيجة بالصوت. فيها لعبة قصيرة «احتيال ولا سليمة؟» بجولتين، وشاشة نتائج. تشبه فاحص رسائل الاحتيال أو مدقق الرسائل النصية.">
-<meta name="theme-color" content="#f7f4ec">
+<meta name="theme-color" content="#f5f8fc">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
@@ -14,9 +14,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-/* نفس ألوان لعبة «خدعة؟»: رمادي دافئ داكن + أصفر قلم التظليل، والثيم الورقي الفاتح */
-:root{--bg:#15130f;--bg-elev:#1b1813;--surface:#1f1c16;--surface-2:#2a2620;--border:#3a352b;--fg:#f4efe4;--fg-muted:#a89f8d;--accent:#f5c451;--accent-fg:#1a150a;--accent-ink:#f5c451;--accent-soft:#3a3018;--scam:#ff6b7a;--scam-soft:#3d1f23;--legit:#5ccb9a;--legit-soft:#1b3a2e;--warn:#f39c4f;--warn-soft:#3d2a18;color-scheme:dark}
-:root[data-theme=light]{--bg:#f7f4ec;--bg-elev:#fff;--surface:#fff;--surface-2:#efeae0;--border:#ddd6c8;--fg:#1b1812;--fg-muted:#625b4e;--accent:#d99a1e;--accent-fg:#1b1812;--accent-ink:#7e5600;--accent-soft:#fbefd0;--scam:#b3261e;--scam-soft:#fbe3e3;--legit:#1e7a4f;--legit-soft:#ddf3e8;--warn:#a64b14;--warn-soft:#fbe8d8;color-scheme:light}
+/* ألوان «أزرق الثقة»: أزرق هادي على خلفية فاتحة، ووضع ليلي أزرق غامق */
+:root{--bg:#0d1a2b;--bg-elev:#12233a;--surface:#152a45;--surface-2:#1c3555;--border:#2a4768;--fg:#eef4fb;--fg-muted:#9fb3c9;--accent:#5b9cf0;--accent-fg:#06121f;--accent-ink:#8bbcff;--accent-soft:#1c3a63;--scam:#ff6b7a;--scam-soft:#3d1f23;--legit:#5ccb9a;--legit-soft:#1b3a2e;--warn:#f39c4f;--warn-soft:#3d2a18;color-scheme:dark}
+:root[data-theme=light]{--bg:#f5f8fc;--bg-elev:#fff;--surface:#fff;--surface-2:#e9f0f8;--border:#cfdbea;--fg:#0f2440;--fg-muted:#4a5b70;--accent:#1d5fb0;--accent-fg:#fff;--accent-ink:#123a6b;--accent-soft:#dce8f7;--scam:#b3261e;--scam-soft:#fdecea;--legit:#1e7a46;--legit-soft:#e6f4ec;--warn:#a64b14;--warn-soft:#fbe8d8;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--fg);font:500 calc(21px * var(--z,1))/1.7 "IBM Plex Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
@@ -159,7 +159,7 @@ const RULES = [
   {id:'badlink', w:3, why:'الرابط مختصر أو اسمه غريب يقلّد جهة رسمية. روابط الجهات الحكومية تنتهي بـ gov.sa.',
    re:/(bit\.ly|tinyurl|cutt\.ly|t\.co\/|is\.gd|rb\.gy|\.(xyz|top|info|online|site|shop|link)\b|[a-z]+-(sa|ksa|pay|update|track|citizen)\b|gov-sa)/},
   {id:'urgent', w:2, why:'تستعجلك أو تخوّفك بإيقاف حسابك. الاستعجال حيلة عشان ما تفكر.',
-   re:/(فورا|حالا|عاجل|ضروري|خلال \d+ ?(ساعه|ساعات|دقيقه)|خلال ساعه|اليوم فقط|اخر فرصه|سيتم (ايقاف|تعليق|حظر|اغلاق|الغاء)|تم (ايقاف|تعليق|حظر)|موقوفه|لتجنب (ايقاف|تعليق|الغرامه)|انتهت صلاحيه|انتهاء صلاحيه)/},
+   re:/(فورا|حالا|عاجل|ضروري|خلال \d+ ?(ساعه|ساعات|دقيقه)|خلال (ساعه|ساعتين|يومين|يوم)|(ولا|والا|وإلا) (بيتم|سيتم|بيصير|راح)|اليوم فقط|اخر فرصه|سيتم (ايقاف|تعليق|حظر|اغلاق|الغاء)|تم (ايقاف|تعليق|حظر)|موقوفه|لتجنب (ايقاف|تعليق|الغرامه)|انتهت صلاحيه|انتهاء صلاحيه)/},
   {id:'prize', w:3, why:'تقول إنك ربحت جائزة ما شاركت فيها. ما فيه جائزة تطلب منك رمز أو رسوم.',
    re:/(فزت|ربحت|كسبت|الفائز|جائزه|سحب|تم اختيار رقمك|هديه مجانيه)/},
   {id:'refund', w:3, why:'تقول إن لك مبلغ أو دعم أو منحة. الجهات ما تصرف لك فلوس عن طريق رابط أو رسالة تطلب بياناتك.',
@@ -171,7 +171,7 @@ const RULES = [
   {id:'imp', w:1, why:'تتكلم باسم جهة معروفة (بنك، بريد، مرور...). المحتال يتقمص أسماء الجهات عشان تصدقه.',
    re:/(البنك|بنك|مصرف|ابشر|نفاذ|ناجز|ساما|البريد|سبل|ارامكس|شحنتك|طردك|الشحنه|الجمارك|المرور|مخالفه|حساب المواطن|الضمان|التامينات|الكهرباء|وزاره|stc|موبايلي|زين|الاتصالات)/},
   {id:'id', w:3, why:'تطلب رقم الهوية أو صورتها أو بياناتك الشخصية.',
-   re:/(رقم الهويه|صوره الهويه|رقم الاقامه|تاريخ الميلاد|بياناتك الشخصيه)/}
+   re:/(رقم الهويه|رقم هويتك|برقم هويتك|صوره الهويه|رقم الاقامه|تاريخ الميلاد|بياناتك الشخصيه)/}
 ];
 
 const isOtpNotice = t => /(رمز|كود|code)[^.\n]{0,25}\d{4,6}/.test(t) && /(لا تشارك|لا تعطي|لا تفصح|do not share)/.test(t);
@@ -258,7 +258,7 @@ const QA = [
 /* اختبار «بعد» رسائل مختلفة بنفس الصعوبة، عشان التحسّن يكون تعلّم مو حفظ */
 const QB = [
   {m:'تم خصم 230 ريال من بطاقتك المنتهية بـ 7710 لدى صيدلية النهدي.', s:false, w:'إشعار عادي بعملية شراء. ما يطلب منك شي ولا فيه رابط.'},
-  {m:'أبشر: سيتم تعليق خدماتك خلال ساعة لعدم تحديث بياناتك. حدثها الآن من هنا: absher-update.info', s:true, w:'يخوّفك بالإيقاف ويرسلك لرابط مو gov.sa. أبشر الحقيقي رابطه ينتهي بـ gov.sa.'},
+  {m:'عزيزي العميل، حسابك عليه ملاحظة. نبغى ردك خلال ساعتين، ولا بيتم إيقاف حسابك نهائيًا. رد علينا برقم هويتك.', s:true, w:'يهددك بمهلة قصيرة عشان تخاف وما تفكر، ويطلب رقم هويتك. الجهة الحقيقية ما تهددك برسالة.'},
   {m:'يبه هذا رقم صاحبي، جوالي طاح وانكسر. حول لي 900 ريال الحين ضروري وأردها بكرة.', s:true, w:'رقم غريب يطلب فلوس بسرعة. اتصل على رقم ولدك الأصلي أول.'},
   {m:'معك موظف خدمة العملاء في البنك. وصلك كود على جوالك، عطني إياه عشان نوقف العملية المشبوهة.', s:true, w:'يطلب الكود. موظف البنك الحقيقي ما يطلبه أبدًا.'},
   {m:'المدرسة: نذكّركم بأن الاختبارات تبدأ يوم الأحد. نتمنى لأبنائنا التوفيق.', s:false, w:'تذكير عادي ما فيه رابط ولا طلب فلوس ولا رمز.'},
