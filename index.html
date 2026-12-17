@@ -107,7 +107,6 @@ textarea:focus,button:focus-visible{outline:3px solid var(--accent);outline-offs
   </div>
 </header>
 <main class="wrap">
-    <div class="q" id="askname" hidden><label for="nm0">وش اسمك الكريم؟</label><input class="nm" id="nm0" placeholder="اكتب اسمك" autocomplete="given-name"><button class="big" id="nmok" style="margin-top:10px">تفضّل</button><p class="small">اختياري، وينحفظ على جوالك بس.</p></div>
   <section id="check">
 
     <ol class="steps"><li><b>١</b>انسخ الرسالة من الجوال</li><li><b>٢</b>الصقها هنا</li><li><b>٣</b>اضغط «افحص الرسالة»</li></ol>
@@ -332,10 +331,9 @@ function countUp(){
 { const hi=$('hi'); if(hi && !calm){ hi.innerHTML = hi.textContent.split(' ').map((w,i)=>`<span class="wv" style="--i:${i}">${esc(w)}</span>`).join(' '); } }
 /* survey link: put the Google Form address here. Empty = button hidden. */
 const SURVEY_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfgEhlUSfNDScxQTw0JytS8fIk2ZVaH1bAuDSZY3iT_znT75w/viewform';
-/* يفتح الاستبيان ونتيجة الجولتين والاسم مكتوبة فيه */
+/* يفتح الاستبيان ونتيجة الجولتين مكتوبة فيه */
 function surveyLink(){
   const q=new URLSearchParams({usp:'pp_url'});
-  if(S.gk) q.set('entry.1126500395',S.gk);
   if(S.before!=null) q.set('entry.305967736',String(S.before));
   if(S.after!=null) q.set('entry.488976086',String(S.after));
   return SURVEY_URL+'?'+q.toString();
@@ -352,31 +350,17 @@ function renderCert(){
     box.innerHTML=''; return;
   }
   const gain=S.after-S.before;
-  const name=S.gk||'';
-  box.innerHTML=`<label for="gk" style="margin-top:18px">اسمك الكريم على الشهادة</label>
-  <input class="nm" id="gk" value="${esc(name)}" placeholder="اكتب الاسم هنا" autocomplete="off">
-  <div class="cert" id="cert">
+  box.innerHTML=`<div class="cert" id="cert" style="margin-top:18px">
     <img class="lk lk-l" src="assets/logo-light.png" alt="الحارس"><img class="lk lk-d" src="assets/logo-dark.png" alt="">
     <h2>شهادة حارس متمكّن</h2>
-    <div>تشهد أداة «الحارس» أن</div>
-    <div class="who" id="cn">${esc(name)||'—'}</div>
+    <div>تشهد أداة «الحارس» أن حامل هذه الشهادة</div>
     <div>تعلّم كشف رسائل الاحتيال وحماية نفسه منها</div>
     <div class="gain">${gain>0?'تحسّن من '+S.before+' إلى '+S.after+' من '+QS.length:'النتيجة '+S.after+' من '+QS.length}</div>
     <div class="small">${todayAr()} · رمز الجهاز <span dir="ltr">${esc(S.id)}</span></div>
     <span class="stamp seal">الحارس</span>
   </div>
-  <p class="small">الاسم ينحفظ على جوالك بس. صوّر الشهادة وشاركها مع أهلك.</p>`;
-  $('gk').addEventListener('input',e=>{ S.gk=e.target.value.slice(0,40); save(S); $('cn').textContent=S.gk||'—'; });
+  <p class="small">صوّر الشهادة وشاركها مع أهلك.</p>`;
 }
-/* ask the user's name once */
-function greet(){
-  const hi=$('hi'); if(!hi) return;
-  if(S.gk){ const first = 'هلا والله يا ' + S.gk + '.';
-    hi.innerHTML = esc(first) + ' وصلتك رسالة وشاكّ فيها؟ خلّني أشوفها وأقول لك إذا كانت احتيال.'; }
-}
-if(!S.gk){ $('askname').hidden=false; }
-$('nmok').addEventListener('click',()=>{ const v=$('nm0').value.trim().slice(0,40); if(v){ S.gk=v; save(S); greet(); } $('askname').hidden=true; });
-greet();
 let armed = false;
 $('reset').addEventListener('click', () => {
   if(!armed){ armed=true; $('rconf').innerHTML='<div class="verdict mid"><h2>متأكد؟</h2><p>اضغط الزر مرة ثانية عشان تمسح النتائج وتبدأ من جديد.</p></div>'; return; }
