@@ -204,8 +204,11 @@ function analyze(raw){
 const K = 'alharis.v1';
 const load = () => { try { return JSON.parse(localStorage.getItem(K)) || null } catch(e){ return null } };
 const save = d => { try { localStorage.setItem(K, JSON.stringify(d)) } catch(e){} };
-const fresh = () => ({id: Math.random().toString(36).slice(2,7).toUpperCase(), checked:0, caught:0, asked:0, before:null, after:null, gk:''});
-let S = load() || fresh(); save(S);
+const fresh = () => ({v:2, id: Math.random().toString(36).slice(2,7).toUpperCase(), checked:0, caught:0, asked:0, before:null, after:null, gk:''});
+let S = load() || fresh();
+/* النسخة القديمة كانت 6 رسائل لكل جولة: نمسح نتائجها عشان ما يطلع «5 من 4» */
+if(S.v!==2){ S.before=null; S.after=null; S.learned=false; S.v=2; }
+save(S);
 
 /* ---------- speech ---------- */
 function speak(text){
