@@ -381,7 +381,7 @@ function renderRes(){
     ['الجولة الثانية', f(S.after), ''],
     ['رسائل انفحصت', S.checked, ''],
     ['احتيال انكشف', S.caught, 'r'],
-    ['سألوا أحد يثقون فيه', S.asked||0, '']
+    ['مرات سألت فيها أحد تثق فيه', S.asked||0, '']
   ].map(([l,v,c])=>`<div class="stat ${c}"><b data-v="${v}">${v}</b>${l}</div>`).join('');
   countUp();
   $('did').textContent = S.id;
