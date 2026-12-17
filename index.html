@@ -214,6 +214,8 @@ function analyze(raw){
   if(has('link') && !has('badlink') && officialOnly(t)){
     score -= 2;                                   // the link itself
     if(has('imp') && !has('urgent')) score -= 2;  // the impersonation+link boost
+    const i = hits.findIndex(h=>h.id==='link');
+    hits[i] = {id:'official', w:0, why:'الرابط لموقع جهة رسمية معروفة، بس تأكد إنك تكتبه بنفسك بدل ما تضغطه.'};
   }
   const level = score >= 5 ? 'high' : score >= 3 ? 'mid' : 'low';
   return {level, hits, score};
