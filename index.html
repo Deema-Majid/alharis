@@ -66,6 +66,13 @@ textarea:focus,button:focus-visible{outline:3px solid var(--accent);outline-offs
 .q .row button{font:700 calc(23px * var(--z,1)) sans-serif;font-family:inherit;min-height:60px;border-radius:12px;border:2px solid var(--border);background:var(--bg-elev);color:var(--fg);cursor:pointer}
 .q .row button.pick{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
 [hidden]{display:none!important}
+.cta{text-align:center;text-decoration:none;margin-top:16px;background:#e8a317;color:#1a1300;box-shadow:0 6px 18px rgba(232,163,23,.35)}
+.card{background:var(--surface);border:2px solid var(--accent);border-radius:20px;padding:22px 18px;margin-top:16px}
+.card .cn{color:var(--fg-muted);font-weight:700;font-size:.85em}
+.card h3{margin:8px 0 10px;font-size:1.35em;line-height:1.35}
+.cnav{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.cnav .big{margin-top:14px}
+.cnav button:disabled{opacity:.4}
 .why{margin-top:12px;font-size:1em;font-weight:500;color:var(--fg);line-height:1.6}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
 .stat{background:var(--surface);border:1px solid var(--border);border-top:5px solid var(--accent);border-radius:12px;padding:12px}
@@ -251,29 +258,35 @@ $('go').addEventListener('click', () => {
 const QA = [
   {m:'عميلنا العزيز، تم إيقاف بطاقتك مؤقتًا. لإعادة تفعيلها أرسل لنا الرمز الذي وصلك الآن.', s:true, w:'تطلب الرمز. البنك ما يطلبه أبدًا.'},
   {m:'رمز التحقق الخاص بك هو 4821. لا تشارك هذا الرمز مع أي شخص.', s:false, w:'رسالة رمز عادية وصلتك لأنك طلبته. المهم لا تعطيه لأحد.'},
-  {m:'مبروك! فزت بجائزة 50,000 ريال في سحب الاتصالات. اضغط الرابط لاستلامها: bit.ly/xxxx', s:true, w:'جائزة ما شاركت فيها ورابط مختصر.'},
   {m:'هلا يمه، هذا رقمي الجديد جوالي خربان. أحتاج تحولين لي 1500 ضروري اليوم.', s:true, w:'رقم جديد يطلب فلوس. اتصل على الرقم القديم أول.'},
-  {m:'شحنتك متوقفة بسبب نقص العنوان. ادفع 12 ريال رسوم توصيل عبر الرابط خلال 24 ساعة.', s:true, w:'رسوم صغيرة ورابط واستعجال. الهدف بيانات بطاقتك.'},
-  {m:'تذكير: موعدك في العيادة يوم الأحد الساعة 9 صباحًا. للإلغاء تواصل مع العيادة.', s:false, w:'تذكير عادي ما يطلب منك رمز ولا فلوس ولا رابط.'}
+  {m:'شحنتك متوقفة بسبب نقص العنوان. ادفع 12 ريال رسوم توصيل عبر الرابط خلال 24 ساعة.', s:true, w:'رسوم صغيرة ورابط واستعجال. الهدف بيانات بطاقتك.'}
 ];
-/* اختبار «بعد» رسائل مختلفة بنفس الصعوبة، عشان التحسّن يكون تعلّم مو حفظ */
+/* الجولة الثانية: رسائل جديدة تختبر العلامات اللي في بطاقات التعليم */
 const QB = [
-  {m:'تم خصم 230 ريال من بطاقتك المنتهية بـ 7710 لدى صيدلية النهدي.', s:false, w:'إشعار عادي بعملية شراء. ما يطلب منك شي ولا فيه رابط.'},
   {m:'عزيزي العميل، حسابك عليه ملاحظة. نبغى ردك خلال ساعتين، ولا بيتم إيقاف حسابك نهائيًا. رد علينا برقم هويتك.', s:true, w:'يهددك بمهلة قصيرة عشان تخاف وما تفكر، ويطلب رقم هويتك. الجهة الحقيقية ما تهددك برسالة.'},
-  {m:'يبه هذا رقم صاحبي، جوالي طاح وانكسر. حول لي 900 ريال الحين ضروري وأردها بكرة.', s:true, w:'رقم غريب يطلب فلوس بسرعة. اتصل على رقم ولدك الأصلي أول.'},
+  {m:'تم خصم 230 ريال من بطاقتك المنتهية بـ 7710 لدى صيدلية النهدي.', s:false, w:'إشعار عادي بعملية شراء. ما يطلب منك شي ولا فيه رابط.'},
   {m:'معك موظف خدمة العملاء في البنك. وصلك كود على جوالك، عطني إياه عشان نوقف العملية المشبوهة.', s:true, w:'يطلب الكود. موظف البنك الحقيقي ما يطلبه أبدًا.'},
-  {m:'المدرسة: نذكّركم بأن الاختبارات تبدأ يوم الأحد. نتمنى لأبنائنا التوفيق.', s:false, w:'تذكير عادي ما فيه رابط ولا طلب فلوس ولا رمز.'},
   {m:'استثمر 1000 ريال وخذ 8000 خلال أسبوع. أرباح مضمونة 100% بدون أي خسارة. راسلنا الحين.', s:true, w:'أرباح مضمونة وكبيرة بسرعة. ما فيه استثمار حقيقي مضمون الربح.'}
 ];
+/* بطاقات التعليم بين الجولتين */
+const CARDS = [
+  {t:'رمز التحقق لك أنت بس', x:'البنك والجهات الرسمية ما يطلبون منك الرمز أبدًا، لا برسالة ولا باتصال.', e:'أرسل لنا الرمز اللي وصلك عشان نفعّل بطاقتك.'},
+  {t:'لا تضغط رابط يطلب فلوس أو بيانات', x:'إذا الرسالة تطلب رسوم أو تحديث بيانات، ادخل التطبيق الرسمي بنفسك بدل الرابط.', e:'ادفع 12 ريال رسوم توصيل عبر الرابط.'},
+  {t:'الاستعجال والتهديد علامة احتيال', x:'«خلال ساعتين» و«بيتوقف حسابك» تبيك تخاف وما تفكر. الجهة الحقيقية ما تهددك برسالة.', e:'ردّ خلال ساعتين، ولا بيتم إيقاف حسابك.'},
+  {t:'الجوائز والأرباح المضمونة كذب', x:'جائزة في سحب ما شاركت فيه، أو أرباح مضمونة بسرعة، هذا احتيال.', e:'استثمر 1000 وخذ 8000 خلال أسبوع.'},
+  {t:'رقم جديد يطلب فلوس؟ اتصل أول', x:'قبل لا تحوّل لأي أحد يقول إنه قريبك من رقم جديد، اتصل على رقمه القديم.', e:'هذا رقمي الجديد، حوّل لي 1500 ضروري.'}
+];
 const quizSet = () => S.before==null ? QA : QB;
+const stage = () => S.before==null ? 'r1' : !S.learned && S.after==null ? 'learn' : 'r2';
 let QS = QA;
 let ans = {};
 const phase = () => S.before==null ? 'before' : 'after';
 function renderQuiz(){
+  if(stage()==='learn'){ renderCards(0); return; }
   ans = {}; QS = quizSet();
   $('qintro').textContent = phase()==='before'
-    ? 'لعبة قصيرة: اقرأ كل رسالة وقل احتيال ولا سليمة. ما أحد يشوف إجاباتك غيرك.'
-    : 'الجولة الثانية: رسائل جديدة. شوف كم تحسّنت.';
+    ? 'الجولة الأولى: 4 رسائل. اقرأ كل رسالة وقل احتيال ولا سليمة. ما أحد يشوف إجاباتك غيرك.'
+    : 'الجولة الثانية: 4 رسائل جديدة. شوف كم تحسّنت بعد البطاقات.';
   $('qs').innerHTML = QS.map((q,i)=>`<div class="q"><b>رسالة ${i+1}</b><div class="msg">${esc(q.m)}</div><div class="row"><button data-i="${i}" data-v="1">احتيال</button><button data-i="${i}" data-v="0">سليمة</button></div><div class="why" id="w${i}" hidden></div></div>`).join('');
   $('qdone').hidden = false; $('qout').innerHTML = '';
 }
@@ -289,22 +302,44 @@ $('qdone').addEventListener('click', () => {
   const p = phase(); S[p] = score; save(S);
   $('qdone').hidden = true;
   const msg = `جاوبت صح على ${score} من ${QS.length}.`;
-  $('qout').innerHTML = `<div class="verdict ${score>=5?'low':score>=3?'mid':'high'}"><h2>${msg}</h2><p>${p==='before'?'اقرأ الشرح تحت كل رسالة، وبعدها ابدأ الجولة الثانية برسائل جديدة.':'شهادتك «حارس متمكّن» في «نتيجتي».'}</p></div>`;
+  const lvl = score>=QS.length ? 'low' : score>=2 ? 'mid' : 'high';
   const ch = 'جبت '+score+' من '+QS.length+' في لعبة «احتيال ولا سليمة؟». تقدر تغلبني؟ جرّب هنا:\nhttps://deema-majid.github.io/alharis/#game';
-  $('qout').insertAdjacentHTML('beforeend', `<a class="big ask" href="https://wa.me/?text=${encodeURIComponent(ch)}" target="_blank" rel="noopener" style="margin-top:12px">${WA}تحدّى أهلك بالواتساب</a>`);
+  const wa = `<a class="big ask" href="https://wa.me/?text=${encodeURIComponent(ch)}" target="_blank" rel="noopener" style="margin-top:12px">${WA}تحدّى أهلك بالواتساب</a>`;
   if(p==='before'){
-    $('qout').insertAdjacentHTML('beforeend', '<button class="big" id="next2" style="margin-top:12px">ابدأ الجولة الثانية</button>');
-    $('next2').onclick=()=>{ renderQuiz(); window.scrollTo(0,0); };
-  } else if(SURVEY_URL){
-    $('qout').firstElementChild.insertAdjacentHTML('afterend', `<a class="big" href="${surveyLink()}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin:12px 0">قيّم «الحارس» بدقيقة</a><p class="small" style="margin:0 0 12px">جاوبت صح في الجولة الأولى على ${S.before} وفي الثانية على ${S.after} من ${QS.length}. وبتلقاها مكتوبة في الاستبيان.</p>`);
+    $('qout').innerHTML = `<div class="verdict ${lvl}"><h2>${msg}</h2><p>اقرأ الشرح تحت كل رسالة.</p></div>`
+      + (SURVEY_URL ? `<a class="big cta" href="${surveyLink()}" target="_blank" rel="noopener">قيّم تجربتك بدقيقة</a><p class="small" style="margin:6px 0 0">نتيجتك (${score} من ${QS.length}) بتلقاها مكتوبة في الاستبيان. تقييمك يساعدني أطوّر «الحارس».</p>` : '')
+      + `<button class="big" id="learn" style="margin-top:16px">تعلّم علامات الاحتيال</button><p class="small" style="margin:6px 0 0">5 بطاقات قصيرة، وبعدها جولة ثانية.</p>`
+      + wa;
+    $('learn').onclick=()=>{ renderCards(0); window.scrollTo(0,0); };
+  } else {
+    $('qout').innerHTML = `<div class="verdict ${lvl}"><h2>${msg}</h2><p>${S.before!=null?'في الجولة الأولى جبت '+S.before+' من '+QA.length+'. ':''}شهادتك «حارس متمكّن» في «نتيجتي».</p></div>`
+      + (R2_URL ? `<a class="big cta" href="${r2Link()}" target="_blank" rel="noopener">أرسل نتيجتي</a><p class="small" style="margin:6px 0 0">ينفتح نموذج فيه نتيجتك مكتوبة، اضغط «إرسال» بس.</p>` : '')
+      + wa;
   }
   $('qout').scrollIntoView({behavior: calm?'auto':'smooth', block:'center'});
   speak(msg);
 });
 
+/* ---------- learning cards ---------- */
+function renderCards(i){
+  QS = QB;
+  $('qintro').textContent = 'قبل الجولة الثانية: 5 علامات تكشف لك أغلب رسائل الاحتيال.';
+  $('qdone').hidden = true; $('qout').innerHTML = '';
+  const c = CARDS[i], last = i===CARDS.length-1;
+  $('qs').innerHTML = `<div class="card" id="card"><div class="cn">${i+1} من ${CARDS.length}</div><h3>${esc(c.t)}</h3><p>${esc(c.x)}</p><div class="msg"><b>مثال:</b> ${esc(c.e)}</div></div>
+  <div class="cnav"><button class="big ghost" id="cprev" ${i===0?'disabled':''}>السابق</button><button class="big" id="cnext">${last?'ابدأ الجولة الثانية':'التالي'}</button></div>`;
+  $('cprev').onclick=()=>{ if(i>0) renderCards(i-1); };
+  $('cnext').onclick=()=>{ if(last){ S.learned=true; save(S); renderQuiz(); window.scrollTo(0,0); } else renderCards(i+1); };
+  let x0=null; const card=$('card');
+  card.addEventListener('touchstart',e=>{ x0=e.touches[0].clientX; },{passive:true});
+  card.addEventListener('touchend',e=>{ if(x0==null) return; const dx=e.changedTouches[0].clientX-x0; x0=null;
+    if(dx>50 && !last) renderCards(i+1); else if(dx<-50 && i>0) renderCards(i-1); });
+  speak(c.t+'. '+c.x);
+}
+
 /* ---------- results ---------- */
 function renderRes(){
-  const f = v => v==null ? '—' : v+'/'+QS.length;
+  const f = v => v==null ? '—' : v+'/'+QA.length;
   $('st').innerHTML = [
     ['الجولة الأولى', f(S.before), ''],
     ['الجولة الثانية', f(S.after), ''],
@@ -331,17 +366,32 @@ function countUp(){
 { const hi=$('hi'); if(hi && !calm){ hi.innerHTML = hi.textContent.split(' ').map((w,i)=>`<span class="wv" style="--i:${i}">${esc(w)}</span>`).join(' '); } }
 /* survey link: put the Google Form address here. Empty = button hidden. */
 const SURVEY_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfgEhlUSfNDScxQTw0JytS8fIk2ZVaH1bAuDSZY3iT_znT75w/viewform';
+const SURVEY_CODE = '';  /* entry id لسؤال «رمز الجهاز» في الاستبيان */
+/* نموذج «نتيجة الجولة الثانية» */
+const R2_URL = '';
+const R2_CODE = '';
+const R2_SCORE = '';
 /* يفتح الاستبيان ونتيجة الجولتين مكتوبة فيه */
 function surveyLink(){
   const q=new URLSearchParams({usp:'pp_url'});
   if(S.before!=null) q.set('entry.305967736',String(S.before));
-  if(S.after!=null) q.set('entry.488976086',String(S.after));
+  if(SURVEY_CODE) q.set(SURVEY_CODE,S.id);
   return SURVEY_URL+'?'+q.toString();
+}
+function r2Link(){
+  const q=new URLSearchParams({usp:'pp_url'});
+  if(R2_CODE) q.set(R2_CODE,S.id);
+  if(S.after!=null && R2_SCORE) q.set(R2_SCORE,String(S.after));
+  return R2_URL+'?'+q.toString();
 }
 function renderSurvey(){
   const b=$('surv'); if(!SURVEY_URL){ b.innerHTML=''; return; }
-  if(S.before==null || S.after==null){ b.innerHTML='<div class="verdict mid"><p>العب جولتين في «احتيال ولا سليمة؟»، وبعدها تطلع لك هنا شهادة «حارس متمكّن» وزر تقييم «الحارس».</p><button class="big" id="goq" style="margin-top:6px">العب الحين</button></div>'; $('goq').onclick=()=>show('quiz'); return; }
-  b.innerHTML=`<a class="big" href="${surveyLink()}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">قيّم «الحارس» بدقيقة</a><p class="small">جاوبت صح في الجولة الأولى على ${S.before??'—'} وفي الثانية على ${S.after??'—'} من ${QS.length}. وبتلقاها مكتوبة في الاستبيان.</p>`;
+  if(S.before==null){ b.innerHTML='<div class="verdict mid"><p>العب «احتيال ولا سليمة؟»: جولة أولى، بطاقات تعليم، وجولة ثانية. وبعدها تطلع لك هنا شهادة «حارس متمكّن».</p><button class="big" id="goq" style="margin-top:6px">العب الحين</button></div>'; $('goq').onclick=()=>show('quiz'); return; }
+  b.innerHTML=`<a class="big cta" href="${surveyLink()}" target="_blank" rel="noopener">قيّم تجربتك بدقيقة</a>`
+    + (S.after!=null && R2_URL ? `<a class="big" href="${r2Link()}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">أرسل نتيجة الجولة الثانية</a>` : '')
+    + `<p class="small">الجولة الأولى: ${S.before} من ${QA.length}${S.after!=null?'، والجولة الثانية: '+S.after+' من '+QB.length:''}.</p>`
+    + (S.after==null ? '<button class="big ghost" id="goq" style="margin-top:6px">كمّل: بطاقات التعليم والجولة الثانية</button>' : '');
+  if($('goq')) $('goq').onclick=()=>show('quiz');
 }
 function todayAr(){ const d=new Date(); return d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{year:'numeric',month:'long',day:'numeric'}); }
 function renderCert(){
@@ -355,7 +405,7 @@ function renderCert(){
     <h2>شهادة حارس متمكّن</h2>
     <div>تشهد أداة «الحارس» أن حامل هذه الشهادة</div>
     <div>تعلّم كشف رسائل الاحتيال وحماية نفسه منها</div>
-    <div class="gain">${gain>0?'تحسّن من '+S.before+' إلى '+S.after+' من '+QS.length:'النتيجة '+S.after+' من '+QS.length}</div>
+    <div class="gain">${gain>0?'تحسّن من '+S.before+' إلى '+S.after+' من '+QB.length:'النتيجة '+S.after+' من '+QB.length}</div>
     <div class="small">${todayAr()} · رمز الجهاز <span dir="ltr">${esc(S.id)}</span></div>
     <span class="stamp seal">الحارس</span>
   </div>
@@ -401,7 +451,7 @@ function renderInvite(){
   const box=$('invite'); if(!box) return;
   if(S.before!=null && S.after!=null){ box.innerHTML=''; return; }
   const first = S.before==null;
-  box.innerHTML=`<div class="rule" style="margin-top:20px"><b>${first?'تبي تتدرّب دقيقتين؟':'جاهز للجولة الثانية؟'}</b> ${first?'العب «احتيال ولا سليمة؟»: 6 رسائل، وقل عن كل وحدة احتيال ولا سليمة.':'6 رسائل جديدة، وشوف كم تحسّنت.'}<button class="big ghost" id="goq2" style="margin-top:12px">${first?'ابدأ اللعبة':'ابدأ الجولة الثانية'}</button></div>`;
+  box.innerHTML=`<div class="rule" style="margin-top:20px"><b>${first?'تبي تتدرّب دقيقتين؟':'كمّل التدريب؟'}</b> ${first?'العب «احتيال ولا سليمة؟»: 4 رسائل، وقل عن كل وحدة احتيال ولا سليمة.':'5 بطاقات قصيرة، وبعدها 4 رسائل جديدة.'}<button class="big ghost" id="goq2" style="margin-top:12px">${first?'ابدأ اللعبة':'كمّل'}</button></div>`;
   $('goq2').onclick=()=>show('quiz');
 }
 renderInvite();
