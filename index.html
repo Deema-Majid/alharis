@@ -297,7 +297,7 @@ $('qdone').addEventListener('click', () => {
     $('qout').insertAdjacentHTML('beforeend', '<button class="big" id="next2" style="margin-top:12px">ابدأ الجولة الثانية</button>');
     $('next2').onclick=()=>{ renderQuiz(); window.scrollTo(0,0); };
   } else if(SURVEY_URL){
-    $('qout').firstElementChild.insertAdjacentHTML('afterend', `<a class="big" href="${SURVEY_URL}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin:12px 0">قيّم «الحارس» بدقيقة</a><p class="small" style="margin:0 0 12px">جاوبت صح في الجولة الأولى على ${S.before} وفي الثانية على ${S.after} من ${QS.length}. بيسألك عنها الاستبيان.</p>`);
+    $('qout').firstElementChild.insertAdjacentHTML('afterend', `<a class="big" href="${surveyLink()}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin:12px 0">قيّم «الحارس» بدقيقة</a><p class="small" style="margin:0 0 12px">جاوبت صح في الجولة الأولى على ${S.before} وفي الثانية على ${S.after} من ${QS.length}. وبتلقاها مكتوبة في الاستبيان.</p>`);
   }
   $('qout').scrollIntoView({behavior: calm?'auto':'smooth', block:'center'});
   speak(msg);
@@ -331,11 +331,19 @@ function countUp(){
 /* greeting words appear one by one */
 { const hi=$('hi'); if(hi && !calm){ hi.innerHTML = hi.textContent.split(' ').map((w,i)=>`<span class="wv" style="--i:${i}">${esc(w)}</span>`).join(' '); } }
 /* survey link: put the Google Form address here. Empty = button hidden. */
-const SURVEY_URL = 'https://forms.gle/djAvfzLmx7TfzE149';
+const SURVEY_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfgEhlUSfNDScxQTw0JytS8fIk2ZVaH1bAuDSZY3iT_znT75w/viewform';
+/* يفتح الاستبيان ونتيجة الجولتين والاسم مكتوبة فيه */
+function surveyLink(){
+  const q=new URLSearchParams({usp:'pp_url'});
+  if(S.gk) q.set('entry.1126500395',S.gk);
+  if(S.before!=null) q.set('entry.305967736',String(S.before));
+  if(S.after!=null) q.set('entry.488976086',String(S.after));
+  return SURVEY_URL+'?'+q.toString();
+}
 function renderSurvey(){
   const b=$('surv'); if(!SURVEY_URL){ b.innerHTML=''; return; }
   if(S.before==null || S.after==null){ b.innerHTML='<div class="verdict mid"><p>العب جولتين في «احتيال ولا سليمة؟»، وبعدها تطلع لك هنا شهادة «حارس متمكّن» وزر تقييم «الحارس».</p><button class="big" id="goq" style="margin-top:6px">العب الحين</button></div>'; $('goq').onclick=()=>show('quiz'); return; }
-  b.innerHTML=`<a class="big" href="${SURVEY_URL}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">قيّم «الحارس» بدقيقة</a><p class="small">جاوبت صح في الجولة الأولى على ${S.before??'—'} وفي الثانية على ${S.after??'—'} من ${QS.length}. بيسألك عنها الاستبيان.</p>`;
+  b.innerHTML=`<a class="big" href="${surveyLink()}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">قيّم «الحارس» بدقيقة</a><p class="small">جاوبت صح في الجولة الأولى على ${S.before??'—'} وفي الثانية على ${S.after??'—'} من ${QS.length}. وبتلقاها مكتوبة في الاستبيان.</p>`;
 }
 function todayAr(){ const d=new Date(); return d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{year:'numeric',month:'long',day:'numeric'}); }
 function renderCert(){
