@@ -67,6 +67,16 @@ textarea:focus,button:focus-visible{outline:3px solid var(--accent);outline-offs
 .q .row button.pick{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
 [hidden]{display:none!important}
 .cta{text-align:center;text-decoration:none;margin-top:16px;background:#e8a317;color:#1a1300;box-shadow:0 6px 18px rgba(232,163,23,.35)}
+.trapmsg{font-size:1.15em;line-height:2.1;padding:18px;margin-top:16px}
+.seg{font:inherit;color:inherit;background:transparent;border:0;border-bottom:2px dashed color-mix(in srgb,var(--fg) 30%,transparent);padding:2px 4px;margin:0 1px;border-radius:6px;cursor:pointer}
+.seg.trap{background:var(--scam);color:#fff;border-bottom-color:transparent}
+.seg.hint{animation:pulse 1s ease-in-out infinite}
+.seg.miss{background:color-mix(in srgb,var(--fg) 12%,transparent)}
+@keyframes pulse{50%{background:color-mix(in srgb,var(--scam) 30%,transparent)}}
+.tag{margin-top:12px;background:var(--scam-soft);border:2px solid var(--scam);color:var(--fg);border-radius:14px;padding:12px 16px;font-weight:700;font-size:1.2em;text-align:center}
+.dots{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--border)}
+.dot.on{background:var(--accent)}.dot.now{background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
 .card{background:var(--surface);border:2px solid var(--accent);border-radius:20px;padding:22px 18px;margin-top:16px}
 .card .cn{color:var(--fg-muted);font-weight:700;font-size:.85em}
 .card h3{margin:8px 0 10px;font-size:1.35em;line-height:1.35}
@@ -264,20 +274,20 @@ const QA = [
   {m:'هلا يمه، هذا رقمي الجديد جوالي خربان. أحتاج تحولين لي 1500 ضروري اليوم.', s:true, w:'رقم جديد يطلب فلوس. اتصل على الرقم القديم أول.'},
   {m:'شحنتك متوقفة بسبب نقص العنوان. ادفع 12 ريال رسوم توصيل عبر الرابط خلال 24 ساعة.', s:true, w:'رسوم صغيرة ورابط واستعجال. الهدف بيانات بطاقتك.'}
 ];
-/* الجولة الثانية: رسائل جديدة تختبر العلامات اللي في بطاقات التعليم */
+/* الجولة الثانية: رسائل جديدة تختبر العلامات اللي في «لقّط الفخ» */
 const QB = [
   {m:'عزيزي العميل، حسابك عليه ملاحظة. نبغى ردك خلال ساعتين، ولا بيتم إيقاف حسابك نهائيًا. رد علينا برقم هويتك.', s:true, w:'يهددك بمهلة قصيرة عشان تخاف وما تفكر، ويطلب رقم هويتك. الجهة الحقيقية ما تهددك برسالة.'},
   {m:'تم خصم 230 ريال من بطاقتك المنتهية بـ 7710 لدى صيدلية النهدي.', s:false, w:'إشعار عادي بعملية شراء. ما يطلب منك شي ولا فيه رابط.'},
   {m:'معك موظف خدمة العملاء في البنك. وصلك كود على جوالك، عطني إياه عشان نوقف العملية المشبوهة.', s:true, w:'يطلب الكود. موظف البنك الحقيقي ما يطلبه أبدًا.'},
   {m:'استثمر 1000 ريال وخذ 8000 خلال أسبوع. أرباح مضمونة 100% بدون أي خسارة. راسلنا الحين.', s:true, w:'أرباح مضمونة وكبيرة بسرعة. ما فيه استثمار حقيقي مضمون الربح.'}
 ];
-/* بطاقات التعليم بين الجولتين */
-const CARDS = [
-  {t:'رمز التحقق لك أنت بس', x:'البنك والجهات الرسمية ما يطلبون منك الرمز أبدًا، لا برسالة ولا باتصال.', e:'أرسل لنا الرمز اللي وصلك عشان نفعّل بطاقتك.'},
-  {t:'لا تضغط رابط يطلب فلوس أو بيانات', x:'إذا الرسالة تطلب رسوم أو تحديث بيانات، ادخل التطبيق الرسمي بنفسك بدل الرابط.', e:'ادفع 12 ريال رسوم توصيل عبر الرابط.'},
-  {t:'الاستعجال والتهديد علامة احتيال', x:'«خلال ساعتين» و«بيتوقف حسابك» تبيك تخاف وما تفكر. الجهة الحقيقية ما تهددك برسالة.', e:'آخر فرصة! حسابك بيتقفل الليلة إذا ما دخلت الرابط.'},
-  {t:'الجوائز والأرباح المضمونة كذب', x:'جائزة في سحب ما شاركت فيه، أو أرباح مضمونة بسرعة، هذا احتيال.', e:'مبروك! فزت بسيارة في سحب، ادفع رسوم الشحن وتوصلك.'},
-  {t:'رقم جديد يطلب فلوس؟ اتصل أول', x:'قبل لا تحوّل لأي أحد يقول إنه قريبك من رقم جديد، اتصل على رقمه القديم.', e:'هذا رقمي الجديد، حوّل لي 1500 ضروري.'}
+/* «لقّط الفخ»: يضغطون على الكلمة اللي تفضح الرسالة. t = رقم الجزء اللي فيه الفخ */
+const TRAPS = [
+  {p:['عميلنا العزيز،','لتحديث بياناتك','أرسل لنا','الرمز','اللي وصلك.'], t:3, tag:'البنك ما يطلب الرمز أبدًا'},
+  {p:['طلبك جاهز.','ادفع 9 ريال','من هنا:','bit.ly/a7x'], t:3, tag:'رابط غريب، لا تضغطه'},
+  {p:['تنبيه:','حسابك','بيتقفل الليلة','إذا ما حدّثت بياناتك.'], t:2, tag:'يخوّفك عشان تستعجل'},
+  {p:['مبروك!','ربحت سيارة','في سحب رمضان.','سجّل بياناتك.'], t:1, tag:'جائزة ما شاركت فيها'},
+  {p:['هلا خالتي،','هذا رقمي الجديد.','حوّلي لي','800 ريال ضروري.'], t:1, tag:'اتصل على رقمه القديم أول'}
 ];
 const quizSet = () => S.before==null ? QA : QB;
 const stage = () => S.before==null ? 'r1' : !S.learned && S.after==null ? 'learn' : 'r2';
@@ -289,7 +299,7 @@ function renderQuiz(){
   ans = {}; QS = quizSet();
   $('qintro').textContent = phase()==='before'
     ? 'الجولة الأولى: 4 رسائل. اقرأ كل رسالة وقل احتيال ولا سليمة. ما أحد يشوف إجاباتك غيرك.'
-    : 'الجولة الثانية: 4 رسائل جديدة. شوف كم تحسّنت بعد البطاقات.';
+    : 'الجولة الثانية: 4 رسائل جديدة. شوف كم تحسّنت.';
   $('qs').innerHTML = QS.map((q,i)=>`<div class="q"><b>رسالة ${i+1}</b><div class="msg">${esc(q.m)}</div><div class="row"><button data-i="${i}" data-v="1">احتيال</button><button data-i="${i}" data-v="0">سليمة</button></div><div class="why" id="w${i}" hidden></div></div>`).join('');
   $('qdone').hidden = false; $('qout').innerHTML = '';
 }
@@ -311,7 +321,7 @@ $('qdone').addEventListener('click', () => {
   if(p==='before'){
     $('qout').innerHTML = `<div class="verdict ${lvl}"><h2>${msg}</h2><p>اقرأ الشرح تحت كل رسالة.</p></div>`
       + (SURVEY_URL ? `<a class="big cta" href="${surveyLink()}" target="_blank" rel="noopener">قيّم تجربتك بدقيقة</a><p class="small" style="margin:6px 0 0">نتيجتك (${score} من ${QS.length}) بتلقاها مكتوبة في الاستبيان. تقييمك يساعدني أطوّر «الحارس».</p>` : '')
-      + `<button class="big" id="learn" style="margin-top:16px">تعلّم علامات الاحتيال</button><p class="small" style="margin:6px 0 0">5 بطاقات قصيرة، وبعدها جولة ثانية.</p>`
+      + `<button class="big" id="learn" style="margin-top:16px">العب «لقّط الفخ»</button><p class="small" style="margin:6px 0 0">5 رسائل قصيرة تلقّط فيها الفخ، وبعدها جولة ثانية.</p>`
       + wa;
     $('learn').onclick=()=>{ renderCards(0); window.scrollTo(0,0); };
   } else {
@@ -323,21 +333,32 @@ $('qdone').addEventListener('click', () => {
   speak(msg);
 });
 
-/* ---------- learning cards ---------- */
+/* ---------- «لقّط الفخ» ---------- */
 function renderCards(i){
   QS = QB;
-  $('qintro').textContent = 'قبل الجولة الثانية: 5 علامات تكشف لك أغلب رسائل الاحتيال.';
+  $('qintro').textContent = 'لقّط الفخ: اضغط على الكلمة اللي تفضح الرسالة.';
   $('qdone').hidden = true; $('qout').innerHTML = '';
-  const c = CARDS[i], last = i===CARDS.length-1;
-  $('qs').innerHTML = `<div class="card" id="card"><div class="cn">${i+1} من ${CARDS.length}</div><h3>${esc(c.t)}</h3><p>${esc(c.x)}</p><div class="msg"><b>مثال:</b> ${esc(c.e)}</div></div>
-  <div class="cnav"><button class="big ghost" id="cprev" ${i===0?'disabled':''}>السابق</button><button class="big" id="cnext">${last?'ابدأ الجولة الثانية':'التالي'}</button></div>`;
-  $('cprev').onclick=()=>{ if(i>0) renderCards(i-1); };
+  const c = TRAPS[i], last = i===TRAPS.length-1;
+  const dots = TRAPS.map((_,k)=>`<span class="dot${k<i?' on':k===i?' now':''}"></span>`).join('');
+  $('qs').innerHTML = `<div class="dots" aria-label="${i+1} من ${TRAPS.length}">${dots}</div>
+  <div class="msg trapmsg">${c.p.map((w,k)=>`<button class="seg" data-k="${k}">${esc(w)}</button>`).join(' ')}</div>
+  <div class="tag" id="tag" hidden></div>
+  <button class="big" id="cnext" hidden>${last?'ابدأ الجولة الثانية':'التالي'}</button>`;
+  const segs=[...$('qs').querySelectorAll('.seg')];
+  segs.forEach(b=>b.onclick=()=>{
+    const k=+b.dataset.k;
+    if(k===c.t){
+      segs.forEach(x=>{ x.disabled=true; x.classList.remove('hint'); });
+      b.classList.add('trap');
+      $('tag').hidden=false; $('tag').textContent=c.tag;
+      $('cnext').hidden=false;
+      $('cnext').scrollIntoView({behavior: calm?'auto':'smooth', block:'nearest'});
+    } else {
+      b.classList.add('miss'); setTimeout(()=>b.classList.remove('miss'),400);
+      segs[c.t].classList.add('hint');
+    }
+  });
   $('cnext').onclick=()=>{ if(last){ S.learned=true; save(S); renderQuiz(); window.scrollTo(0,0); } else renderCards(i+1); };
-  let x0=null; const card=$('card');
-  card.addEventListener('touchstart',e=>{ x0=e.touches[0].clientX; },{passive:true});
-  card.addEventListener('touchend',e=>{ if(x0==null) return; const dx=e.changedTouches[0].clientX-x0; x0=null;
-    if(dx>50 && !last) renderCards(i+1); else if(dx<-50 && i>0) renderCards(i-1); });
-  speak(c.t+'. '+c.x);
 }
 
 /* ---------- results ---------- */
@@ -389,11 +410,11 @@ function r2Link(){
 }
 function renderSurvey(){
   const b=$('surv'); if(!SURVEY_URL){ b.innerHTML=''; return; }
-  if(S.before==null){ b.innerHTML='<div class="verdict mid"><p>العب «احتيال ولا سليمة؟»: جولة أولى، بطاقات تعليم، وجولة ثانية. وبعدها تطلع لك هنا شهادة «حارس متمكّن».</p><button class="big" id="goq" style="margin-top:6px">العب الحين</button></div>'; $('goq').onclick=()=>show('quiz'); return; }
+  if(S.before==null){ b.innerHTML='<div class="verdict mid"><p>العب «احتيال ولا سليمة؟»: جولة أولى، «لقّط الفخ»، وجولة ثانية. وبعدها تطلع لك هنا شهادة «حارس متمكّن».</p><button class="big" id="goq" style="margin-top:6px">العب الحين</button></div>'; $('goq').onclick=()=>show('quiz'); return; }
   b.innerHTML=`<a class="big cta" href="${surveyLink()}" target="_blank" rel="noopener">قيّم تجربتك بدقيقة</a>`
     + (S.after!=null && R2_URL ? `<a class="big" href="${r2Link()}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">أرسل نتيجة الجولة الثانية</a>` : '')
     + `<p class="small">الجولة الأولى: ${S.before} من ${QA.length}${S.after!=null?'، والجولة الثانية: '+S.after+' من '+QB.length:''}.</p>`
-    + (S.after==null ? '<button class="big ghost" id="goq" style="margin-top:6px">كمّل: بطاقات التعليم والجولة الثانية</button>' : '');
+    + (S.after==null ? '<button class="big ghost" id="goq" style="margin-top:6px">كمّل: «لقّط الفخ» والجولة الثانية</button>' : '');
   if($('goq')) $('goq').onclick=()=>show('quiz');
 }
 function todayAr(){ const d=new Date(); return d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{year:'numeric',month:'long',day:'numeric'}); }
@@ -454,7 +475,7 @@ function renderInvite(){
   const box=$('invite'); if(!box) return;
   if(S.before!=null && S.after!=null){ box.innerHTML=''; return; }
   const first = S.before==null;
-  box.innerHTML=`<div class="rule" style="margin-top:20px"><b>${first?'تبي تتدرّب دقيقتين؟':'كمّل التدريب؟'}</b> ${first?'العب «احتيال ولا سليمة؟»: 4 رسائل، وقل عن كل وحدة احتيال ولا سليمة.':'5 بطاقات قصيرة، وبعدها 4 رسائل جديدة.'}<button class="big ghost" id="goq2" style="margin-top:12px">${first?'ابدأ اللعبة':'كمّل'}</button></div>`;
+  box.innerHTML=`<div class="rule" style="margin-top:20px"><b>${first?'تبي تتدرّب دقيقتين؟':'كمّل التدريب؟'}</b> ${first?'العب «احتيال ولا سليمة؟»: 4 رسائل، وقل عن كل وحدة احتيال ولا سليمة.':'«لقّط الفخ»، وبعدها 4 رسائل جديدة.'}<button class="big ghost" id="goq2" style="margin-top:12px">${first?'ابدأ اللعبة':'كمّل'}</button></div>`;
   $('goq2').onclick=()=>show('quiz');
 }
 renderInvite();
