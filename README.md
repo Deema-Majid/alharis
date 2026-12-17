@@ -7,7 +7,7 @@
 جزء من مبادرة مجتمعية تنشر الأداة بالواتساب، وتقيس أثرها بلعبة قبل وبعد التعلّم واستبيان تقييم.
 
 ## وش تسوي؟
-- **افحص رسالة:** يلصق الشخص الرسالة اللي شاكّ فيها، والأداة تحكم عليها بختم (احتيال / مشبوهة / ما فيها علامات واضحة) وتشرح ليش، وتقرأ النتيجة بالصوت.
+- **افحص رسالة:** يلصق الشخص الرسالة اللي شاكّ فيها، والأداة تحكم عليها بختم (احتيال / مشبوهة / ما فيها علامات واضحة) وتشرح ليش.
 - **اللعبة:** جولة أولى من 4 رسائل، بعدها «لقّط الفخ» (5 رسائل يضغط فيها الشخص على الكلمة اللي تفضح الاحتيال)، بعدها جولة ثانية من 4 رسائل جديدة، عشان نقيس الفرق.
 - **نتيجتي:** نتيجة الجولتين، وعدد الرسائل المفحوصة، وشهادة «الحارس».
 - **التقييم:** بعد الجولة الأولى زر يفتح استبيان Google ونتيجتها مكتوبة فيه، وبعد الجولة الثانية زر يرسل نتيجتها لنموذج ثاني. الاثنين يربطهم «رمز الجهاز» بدون اسم.
@@ -40,4 +40,4 @@
 ---
 
 # Al-Haris (English)
-An Arabic web tool that helps adults aged 30 and over check suspicious messages for common scam signs (OTP requests, card details, "my new number" money asks, links, urgency, fake prizes, impersonation) and reads the verdict aloud. Includes a 4+4 message before/after game with a tap-the-trap lesson, and an on-device results screen. Message checks run on the device; no message text is stored or sent. Scores reach the Google survey only when the user taps and submits. By Deema Majid AlMaarik. All rights reserved.
+An Arabic web tool that helps adults aged 30 and over check suspicious messages for common scam signs (OTP requests, card details, "my new number" money asks, links, urgency, fake prizes, impersonation). Includes a 4+4 message before/after game with a tap-the-trap lesson, and an on-device results screen. Message checks run on the device; no message text is stored or sent. Scores reach the Google survey only when the user taps and submits. By Deema Majid AlMaarik. All rights reserved.

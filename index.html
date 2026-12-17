@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>الحارس</title>
-<meta name="claude:search" content="أداة عربية بسيطة لمن عمره 30 وفوق تفحص الرسائل المشبوهة وتكشف علامات الاحتيال مثل طلب رمز التحقق والروابط المقلّدة والجوائز الوهمية، وتقرأ النتيجة بالصوت. فيها لعبة قصيرة: جولة من 4 رسائل، ثم «لقّط الفخ»، ثم جولة ثانية، وشاشة نتائج. تشبه فاحص رسائل الاحتيال أو مدقق الرسائل النصية.">
+<meta name="claude:search" content="أداة عربية بسيطة لمن عمره 30 وفوق تفحص الرسائل المشبوهة وتكشف علامات الاحتيال مثل طلب رمز التحقق والروابط المقلّدة والجوائز الوهمية. فيها لعبة قصيرة: جولة من 4 رسائل، ثم «لقّط الفخ»، ثم جولة ثانية، وشاشة نتائج. تشبه فاحص رسائل الاحتيال أو مدقق الرسائل النصية.">
 <meta name="theme-color" content="#f5f8fc">
 <meta name="description" content="«الحارس»: افحص أي رسالة مشبوهة وتعلّم تكشف الاحتيال بلعبة قصيرة. يشتغل على جوالك وما يرسل الرسالة لأي مكان.">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
@@ -270,12 +270,10 @@ $('go').addEventListener('click', () => {
   S.checked++; if(r.level==='high') S.caught++; save(S);
   const [h,p] = TITLES[r.level];
   const reasons = r.hits.filter(x=>x.id!=='imp' || r.level!=='low').map((x,i)=>'<li style="--i:'+i+'">'+esc(x.why)+'</li>').join('');
-  $('out').innerHTML = `<div class="verdict ${r.level==='otp'?'mid':r.level}">${ICON[r.level==="otp"?"mid":r.level]}<span class="stamp">${h}</span><p>${p}</p>${reasons?'<b>ليش؟</b><ul>'+reasons+'</ul>':''}<a class="big ask" id="ask" href="${waLink(r.level, $('m').value)}" target="_blank" rel="noopener">${WA}اسأل أحد تثق فيه بالواتساب</a><button class="big ghost" id="again">اسمعها مرة ثانية</button></div>`;
+  $('out').innerHTML = `<div class="verdict ${r.level==='otp'?'mid':r.level}">${ICON[r.level==="otp"?"mid":r.level]}<span class="stamp">${h}</span><p>${p}</p>${reasons?'<b>ليش؟</b><ul>'+reasons+'</ul>':''}<a class="big ask" id="ask" href="${waLink(r.level, $('m').value)}" target="_blank" rel="noopener">${WA}اسأل أحد تثق فيه بالواتساب</a></div>`;
   $('out').scrollIntoView({behavior: calm?'auto':'smooth', block:'start'});
   const pre = {high:'انتبه، هذي احتيال على الأغلب',mid:'انتبه، هذي رسالة مشبوهة',low:'',otp:'هذي رسالة رمز تحقق'}[r.level];
   lastSpoken = pre ? pre + '. ' + p : p;
-  speak(lastSpoken);
-  $('again').addEventListener('click', ()=>speak(lastSpoken));
   $('ask').addEventListener('click', ()=>{ S.asked=(S.asked||0)+1; save(S); });
 });
 
@@ -342,7 +340,7 @@ $('qdone').addEventListener('click', () => {
       + wa;
   }
   $('qout').scrollIntoView({behavior: calm?'auto':'smooth', block:'center'});
-  speak(msg);
+
 });
 
 /* ---------- «لقّط الفخ» ---------- */
