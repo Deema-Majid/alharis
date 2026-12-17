@@ -369,11 +369,11 @@ function countUp(){
 { const hi=$('hi'); if(hi && !calm){ hi.innerHTML = hi.textContent.split(' ').map((w,i)=>`<span class="wv" style="--i:${i}">${esc(w)}</span>`).join(' '); } }
 /* survey link: put the Google Form address here. Empty = button hidden. */
 const SURVEY_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfgEhlUSfNDScxQTw0JytS8fIk2ZVaH1bAuDSZY3iT_znT75w/viewform';
-const SURVEY_CODE = '';  /* entry id لسؤال «رمز الجهاز» في الاستبيان */
+const SURVEY_CODE = 'entry.488976086';  /* entry id لسؤال «رمز الجهاز» في الاستبيان */
 /* نموذج «نتيجة الجولة الثانية» */
-const R2_URL = '';
-const R2_CODE = '';
-const R2_SCORE = '';
+const R2_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdIGAgdlhzM_83CJisQqjHw5Eyy9OWmMGUAhf71lK6mp4wyHA/viewform';
+const R2_CODE = 'entry.869743980';
+const R2_SCORE = 'entry.1566767883';
 /* يفتح الاستبيان ونتيجة الجولتين مكتوبة فيه */
 function surveyLink(){
   const q=new URLSearchParams({usp:'pp_url'});
