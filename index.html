@@ -192,6 +192,12 @@ const RULES = [
    re:/(رقم الهويه|رقم هويتك|برقم هويتك|صوره الهويه|رقم الاقامه|تاريخ الميلاد|بياناتك الشخصيه)/}
 ];
 
+/* عناوين رسمية: لازم الرابط يكون هو نفسه أو جزء منه (مثل www.absher.sa). absher.sa.xyz ما يدخل */
+const OFFICIAL = ['gov.sa','absher.sa','najiz.sa','splonline.com.sa','stc.com.sa','mobily.com.sa','alrajhibank.com.sa','alahli.com','riyadbank.com','alinma.com','bankalbilad.com','anb.com.sa'];
+function officialOnly(t){
+  const hosts = (t.match(/(?:[a-z0-9-]+\.)+[a-z]{2,}/g)||[]);
+  return hosts.length>0 && hosts.every(h => OFFICIAL.some(d => h===d || h.endsWith('.'+d)));
+}
 const isOtpNotice = t => /(رمز|كود|code)[^.\n]{0,25}\d{4,6}/.test(t) && /(لا تشارك|لا تعطي|لا تفصح|do not share)/.test(t);
 
 function analyze(raw){
@@ -204,8 +210,11 @@ function analyze(raw){
   // impersonation alone is weak; with link/urgency it's strong
   const has = id => hits.some(h=>h.id===id);
   if(has('imp') && (has('link')||has('urgent'))) score += 2;
-  // an official government link (gov.sa) on its own is not a warning sign
-  if(has('link') && !has('badlink') && /\.gov\.sa\b/.test(t)) score -= 2;
+  // links that all go to official Saudi sites (exact domain or its subdomain) are not a warning sign
+  if(has('link') && !has('badlink') && officialOnly(t)){
+    score -= 2;                                   // the link itself
+    if(has('imp') && !has('urgent')) score -= 2;  // the impersonation+link boost
+  }
   const level = score >= 5 ? 'high' : score >= 3 ? 'mid' : 'low';
   return {level, hits, score};
 }
