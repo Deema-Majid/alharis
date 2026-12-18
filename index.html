@@ -135,7 +135,7 @@ textarea:focus,button:focus-visible{outline:3px solid var(--accent);outline-offs
     <div id="out"></div>
     <div id="invite"></div>
     <div class="rule"><b>القاعدة الذهبية:</b> البنك والجهات الرسمية ما يطلبون منك رمز التحقق أبدًا. لا تعطيه لأحد، ولا تحوّل فلوس لرقم جديد قبل ما تتصل بصاحبه على رقمه القديم.</div>
-    <p class="small">الفحص يتم على جوالك فقط، والأداة ما تحفظ نص أي رسالة. النتيجة نصيحة وقد تخطئ، فإذا شكّيت اسأل أحد تثق فيه.</p>
+    <p class="small">الفحص يتم على جوالك فقط، والأداة ما تحفظ نص أي رسالة. والموقع يحسب عدد الزيارات بدون أي معلومات عنك. النتيجة نصيحة وقد تخطئ، فإذا شكّيت اسأل أحد تثق فيه.</p>
   </section>
 
   <section id="quiz" hidden>
@@ -232,6 +232,14 @@ let S = load() || fresh();
 if(S.v!==2){ S.before=null; S.after=null; S.learned=false; S.v=2; }
 save(S);
 
+/* ---------- عدّاد الزيارات: نوع الحدث ورمز الجهاز بس، بدون أي نص رسالة ---------- */
+const COUNT_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfogo5UqTpaghyp7p_7VsXOL5yT6eR0FEtkhvy-_2OgZebXGA/formResponse';
+function ping(ev){
+  if(/nocount/.test(location.search)) return;
+  try{ fetch(COUNT_URL,{method:'POST',mode:'no-cors',body:new URLSearchParams({'entry.1506336374':ev,'entry.1095229401':S.id})}); }catch(e){}
+}
+try{ if(!sessionStorage.getItem('alharis.seen')){ sessionStorage.setItem('alharis.seen','1'); ping('زيارة'); } }catch(e){ ping('زيارة'); }
+
 /* ---------- speech ---------- */
 function speak(text){
   try{
@@ -323,6 +331,7 @@ $('qdone').addEventListener('click', () => {
   const score = QS.reduce((a,q,i)=>a+(ans[i]===q.s?1:0),0);
   QS.forEach((q,i)=>{ const w=$('w'+i); w.hidden=false; w.textContent=(ans[i]===q.s?'صح. ':'خطأ. ')+q.w; });
   const p = phase(); S[p] = score; save(S);
+  ping((p==='before'?'الجولة الأولى: ':'الجولة الثانية: ')+score+' من 4');
   $('qdone').hidden = true;
   const msg = `جاوبت صح على ${score} من ${QS.length}.`;
   const lvl = score>=QS.length ? 'low' : score>=2 ? 'mid' : 'high';
