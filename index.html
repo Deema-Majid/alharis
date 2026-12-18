@@ -76,6 +76,7 @@ textarea:focus,button:focus-visible{outline:3px solid var(--accent);outline-offs
 .seg.hint{animation:pulse 1s ease-in-out infinite}
 .seg.miss{background:color-mix(in srgb,var(--fg) 12%,transparent)}
 @keyframes pulse{50%{background:color-mix(in srgb,var(--scam) 30%,transparent)}}
+.tag.ok{background:color-mix(in srgb,#1f8a4c 22%,transparent);border-color:#1f8a4c}
 .tag{margin-top:12px;background:var(--scam-soft);border:2px solid var(--scam);color:var(--fg);border-radius:14px;padding:12px 16px;font-weight:700;font-size:1.2em;text-align:center}
 .dots{display:flex;gap:8px;justify-content:center;margin-top:14px}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--border)}
@@ -373,7 +374,7 @@ function renderCards(i){
     if(k===c.t){
       segs.forEach(x=>{ x.disabled=true; x.classList.remove('hint'); });
       b.classList.add(k===c.p.length?'ok':'trap');
-      $('tag').hidden=false; $('tag').textContent=c.tag;
+      $('tag').hidden=false; $('tag').textContent=c.tag; $('tag').classList.toggle('ok', k===c.p.length);
       $('cnext').hidden=false;
       $('cnext').scrollIntoView({behavior: calm?'auto':'smooth', block:'nearest'});
     } else {
