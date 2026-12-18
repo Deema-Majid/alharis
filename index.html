@@ -71,6 +71,8 @@ textarea:focus,button:focus-visible{outline:3px solid var(--accent);outline-offs
 .trapmsg{font-size:1.15em;line-height:2.1;padding:18px;margin-top:16px}
 .seg{font:inherit;color:inherit;background:transparent;border:0;border-bottom:2px dashed color-mix(in srgb,var(--fg) 30%,transparent);padding:2px 4px;margin:0 1px;border-radius:6px;cursor:pointer}
 .seg.trap{background:var(--scam);color:#fff;border-bottom-color:transparent}
+.seg.nofx{display:block;margin:12px auto 0;border:2px solid color-mix(in srgb,var(--fg) 30%,transparent);padding:8px 16px;font-weight:700}
+.seg.nofx.ok{background:#1f8a4c;color:#fff;border-color:transparent}
 .seg.hint{animation:pulse 1s ease-in-out infinite}
 .seg.miss{background:color-mix(in srgb,var(--fg) 12%,transparent)}
 @keyframes pulse{50%{background:color-mix(in srgb,var(--scam) 30%,transparent)}}
@@ -235,7 +237,7 @@ save(S);
 /* ---------- عدّاد الزيارات: نوع الحدث ورمز الجهاز بس، بدون أي نص رسالة ---------- */
 const COUNT_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfogo5UqTpaghyp7p_7VsXOL5yT6eR0FEtkhvy-_2OgZebXGA/formResponse';
 function ping(ev){
-  if(/nocount/.test(location.search)) return;
+  if(/nocount/.test(location.search) || location.hostname!=='deema-majid.github.io') return;
   try{ fetch(COUNT_URL,{method:'POST',mode:'no-cors',body:new URLSearchParams({'entry.1506336374':ev,'entry.1095229401':S.id})}); }catch(e){}
 }
 try{ if(!sessionStorage.getItem('alharis.seen')){ sessionStorage.setItem('alharis.seen','1'); ping('زيارة'); } }catch(e){ ping('زيارة'); }
@@ -287,17 +289,17 @@ $('go').addEventListener('click', () => {
 
 /* ---------- quiz ---------- */
 const QA = [
-  {m:'عميلنا العزيز، تم إيقاف بطاقتك مؤقتًا. لإعادة تفعيلها أرسل لنا الرمز الذي وصلك الآن.', s:true, w:'تطلب الرمز. البنك ما يطلبه أبدًا.'},
-  {m:'رمز التحقق الخاص بك هو 4821. لا تشارك هذا الرمز مع أي شخص.', s:false, w:'رسالة رمز عادية وصلتك لأنك طلبته. المهم لا تعطيه لأحد.'},
-  {m:'هلا يمه، هذا رقمي الجديد جوالي خربان. أحتاج تحولين لي 1500 ضروري الحين.', s:true, w:'رقم جديد يطلب فلوس. اتصل على الرقم القديم أول.'},
-  {m:'شحنتك متوقفة بسبب نقص العنوان. ادفع 12 ريال رسوم توصيل عبر الرابط خلال 24 ساعة.', s:true, w:'رسوم صغيرة ورابط واستعجال. الهدف بيانات بطاقتك.'}
+  {m:'سيتم إرجاع الطرد إلى المرسل خلال 24 ساعة إذا لم تؤكد الاستلام', s:true, w:'يستعجلك عشان تأكد بسرعة، وما يقول أي شركة ولا رقم شحنة. أكّد من تطبيق الشركة نفسها.'},
+  {m:'دخول جديد إلى حسابك في تطبيق الراجحي من جهاز آيفون. إذا ما كان أنت، اتصل على البنك.', s:false, w:'تنبيه عادي: ما فيه رابط ولا يطلب منك رمز. وإذا شكّيت، اتصل على الرقم اللي ورا بطاقتك.'},
+  {m:'مطلوب موظفين للعمل عن بعد، ساعة يوميًا، دخل يومي ممتاز، المهمة فقط تقييم منتجات أو الإعجاب بمقاطع', s:true, w:'فلوس كثيرة على شغل سهل. يعطونك مبلغ صغير أول، وبعدين يطلبون منك تدفع.'},
+  {m:'تم إصدار مخالفة مرورية على مركبتك، للاطلاع والسداد ادخل absher.sa', s:false, w:'الرابط هو موقع أبشر الرسمي بالضبط. الأفضل تكتبه بنفسك بدل ما تضغطه.'}
 ];
-/* الجولة الثانية: رسائل جديدة تختبر العلامات اللي في «لقّط الفخ» */
+/* الجولة الثانية: نفس الصعوبة (2 احتيال و2 سليمة) */
 const QB = [
   {m:'عزيزي العميل، حسابك عليه ملاحظة. نبغى ردك خلال ساعتين، ولا بيتم إيقاف حسابك نهائيًا. رد علينا برقم هويتك.', s:true, w:'يهددك بمهلة قصيرة عشان تخاف وما تفكر، ويطلب رقم هويتك. الجهة الحقيقية ما تهددك برسالة.'},
-  {m:'تم خصم 230 ريال من بطاقتك المنتهية بـ 7710 لدى صيدلية النهدي.', s:false, w:'إشعار عادي بعملية شراء. ما يطلب منك شي ولا فيه رابط.'},
-  {m:'معك موظف خدمة العملاء في البنك. وصلك كود على جوالك، عطني إياه عشان نوقف العملية المشبوهة.', s:true, w:'يطلب الكود. موظف البنك الحقيقي ما يطلبه أبدًا.'},
-  {m:'استثمر 1000 ريال وخذ 8000 خلال أسبوع. أرباح مضمونة 100% بدون أي خسارة. راسلنا الحين.', s:true, w:'أرباح مضمونة وكبيرة بسرعة. ما فيه استثمار حقيقي مضمون الربح.'}
+  {m:'شراء عبر نقاط البيع، مدى أثير *4471، بـ 87.50 ريال، لدى بنده، 17/12 14:32', s:false, w:'إشعار عادي بعملية شراء. ما يطلب منك شي ولا فيه رابط.'},
+  {m:'شحنتك محتجزة لحين سداد رسوم جمركية قدرها 9.75 ريال', s:true, w:'مبلغ صغير جدًا عشان ما تشك. الهدف بيانات بطاقتك، مو 9.75 ريال.'},
+  {m:'تم تحديث عنوانك الوطني بنجاح في سبل.', s:false, w:'يخبرك بشي سويته أنت، وما فيه رابط ولا يطلب دفع. إذا ما سويته، ادخل تطبيق سبل بنفسك.'}
 ];
 /* «لقّط الفخ»: يضغطون على الكلمة اللي تفضح الرسالة. t = رقم الجزء اللي فيه الفخ */
 const TRAPS = [
@@ -305,6 +307,7 @@ const TRAPS = [
   {p:['طلبك جاهز.','ادفع 9 ريال','من هنا:','bit.ly/a7x'], t:3, tag:'رابط غريب، لا تضغطه'},
   {p:['تنبيه:','حسابك','بيتقفل الليلة','إذا ما حدّثت بياناتك.'], t:2, tag:'يخوّفك عشان تستعجل'},
   {p:['مبروك!','ربحت سيارة','في سحب رمضان.','سجّل بياناتك.'], t:1, tag:'جائزة ما شاركت فيها'},
+  {p:['تم خصم 230 ريال','من بطاقتك','لدى صيدلية النهدي.'], t:3, tag:'ما فيها فخ: ما تطلب رمز ولا فلوس ولا رابط. هذي رسالة سليمة.'},
   {p:['هلا خالتي،','هذا رقمي الجديد.','حوّلي لي','800 ريال ضروري.'], t:1, tag:'اتصل على رقمه القديم أول'}
 ];
 const quizSet = () => S.before==null ? QA : QB;
@@ -340,7 +343,7 @@ $('qdone').addEventListener('click', () => {
   if(p==='before'){
     $('qout').innerHTML = `<div class="verdict ${lvl}"><h2>${msg}</h2><p>اقرأ الشرح تحت كل رسالة.</p></div>`
       + (SURVEY_URL ? `<a class="big cta" href="${surveyLink()}" target="_blank" rel="noopener">قيّم تجربتك بدقيقة</a><p class="small" style="margin:6px 0 0">نتيجتك (${score} من ${QS.length}) بتلقاها مكتوبة في الاستبيان. تقييمك يساعدني أطوّر «الحارس».</p>` : '')
-      + `<button class="big" id="learn" style="margin-top:16px">العب «لقّط الفخ»</button><p class="small" style="margin:6px 0 0">5 رسائل قصيرة تلقّط فيها الفخ، وبعدها جولة ثانية.</p>`
+      + `<button class="big" id="learn" style="margin-top:16px">العب «لقّط الفخ»</button><p class="small" style="margin:6px 0 0">6 رسائل قصيرة تلقّط فيها الفخ، وبعدها جولة ثانية.</p>`
       + wa;
     $('learn').onclick=()=>{ renderCards(0); window.scrollTo(0,0); };
   } else {
@@ -355,12 +358,13 @@ $('qdone').addEventListener('click', () => {
 /* ---------- «لقّط الفخ» ---------- */
 function renderCards(i){
   QS = QB;
-  $('qintro').textContent = 'لقّط الفخ: اضغط على الكلمة اللي تفضح الرسالة.';
+  $('qintro').textContent = 'لقّط الفخ: اضغط على الكلمة اللي تفضح الرسالة، وإذا ما فيها فخ اضغط «ما فيها فخ».';
   $('qdone').hidden = true; $('qout').innerHTML = '';
   const c = TRAPS[i], last = i===TRAPS.length-1;
   const dots = TRAPS.map((_,k)=>`<span class="dot${k<i?' on':k===i?' now':''}"></span>`).join('');
   $('qs').innerHTML = `<div class="dots" aria-label="${i+1} من ${TRAPS.length}">${dots}</div>
   <div class="msg trapmsg">${c.p.map((w,k)=>`<button class="seg" data-k="${k}">${esc(w)}</button>`).join(' ')}</div>
+  <button class="seg nofx" data-k="${c.p.length}">✓ ما فيها فخ</button>
   <div class="tag" id="tag" hidden></div>
   <button class="big" id="cnext" hidden>${last?'ابدأ الجولة الثانية':'التالي'}</button>`;
   const segs=[...$('qs').querySelectorAll('.seg')];
@@ -368,7 +372,7 @@ function renderCards(i){
     const k=+b.dataset.k;
     if(k===c.t){
       segs.forEach(x=>{ x.disabled=true; x.classList.remove('hint'); });
-      b.classList.add('trap');
+      b.classList.add(k===c.p.length?'ok':'trap');
       $('tag').hidden=false; $('tag').textContent=c.tag;
       $('cnext').hidden=false;
       $('cnext').scrollIntoView({behavior: calm?'auto':'smooth', block:'nearest'});
