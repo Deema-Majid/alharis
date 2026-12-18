@@ -2,7 +2,7 @@
 
 # الحارس — Al-Haris
 
-> أداة ويب عربية لمن عمره 30 وفوق تفحص الرسائل المشبوهة وتكشف علامات الاحتيال. من تطوير **ديما ماجد المعارك**، مبرمجة سعودية. جميع الحقوق محفوظة (انظر [LICENSE](LICENSE)).
+> أداة ويب عربية لمن عمره 15 وفوق تفحص الرسائل المشبوهة وتكشف علامات الاحتيال. من تطوير **ديما ماجد المعارك**، مبرمجة سعودية. جميع الحقوق محفوظة (انظر [LICENSE](LICENSE)).
 
 جزء من مبادرة مجتمعية تنشر الأداة بالواتساب، وتقيس أثرها بلعبة قبل وبعد التعلّم واستبيان تقييم.
 
@@ -40,4 +40,4 @@
 ---
 
 # Al-Haris (English)
-An Arabic web tool that helps adults aged 30 and over check suspicious messages for common scam signs (OTP requests, card details, "my new number" money asks, links, urgency, fake prizes, impersonation). Includes a 4+4 message before/after game with a tap-the-trap lesson, and an on-device results screen. Message checks run on the device; no message text is stored or sent. Scores reach the Google survey only when the user taps and submits. By Deema Majid AlMaarik. All rights reserved.
+An Arabic web tool that helps adults aged 15 and over check suspicious messages for common scam signs (OTP requests, card details, "my new number" money asks, links, urgency, fake prizes, impersonation). Includes a 4+4 message before/after game with a tap-the-trap lesson, and an on-device results screen. Message checks run on the device; no message text is stored or sent. Scores reach the Google survey only when the user taps and submits. By Deema Majid AlMaarik. All rights reserved.
